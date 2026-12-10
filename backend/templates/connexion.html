@@ -10,10 +10,16 @@
 </head>
 <body class="page-connexion">
 <main>
-  <section class="carte">
-    <p class="brand-login mb-3"><i class="bi bi-flower2" aria-hidden="true"></i> Robo<span>Agri</span>-Kin</p>
-    <h1 class="h4 mb-2" style="color:var(--vf)">Connexion</h1>
-    <p class="text-muted mb-4">Identifiez-vous avec un compte Django (opérateur ou administrateur). La session et le jeton CSRF sont gérés par le serveur.</p>
+  <div class="login-shell">
+    <header class="login-bar">
+      <a class="landing-brand" href="/"><span class="brand-mark"><i class="bi bi-flower1" aria-hidden="true"></i></span> RoboAgri Kin</a>
+      <a class="subtle-link" href="/"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à l’accueil</a>
+    </header>
+    <div class="login-layout">
+    <div class="login-photo" aria-hidden="true"></div>
+    <section class="login-form" aria-labelledby="loginTitle">
+    <h1 id="loginTitle">Connexion</h1>
+    <p class="page-intro mb-4">Connectez-vous avec votre compte opérateur ou administrateur pour accéder à votre espace de supervision.</p>
     {% if form.non_field_errors %}
     <div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>
     {% endif %}
@@ -27,7 +33,10 @@
       </div>
       <div class="col-12">
         <label class="form-label" for="id_password">Mot de passe</label>
-        <input class="form-control" type="password" name="password" id="id_password" required autocomplete="current-password">
+        <div class="input-group">
+          <input class="form-control" type="password" name="password" id="id_password" required autocomplete="current-password">
+          <button class="btn btn-outline-secondary" type="button" id="passwordToggle" aria-label="Afficher le mot de passe" aria-pressed="false" aria-controls="id_password" hidden><i class="bi bi-eye" aria-hidden="true"></i></button>
+        </div>
         {% if form.password.errors %}<div class="form-text text-danger">{{ form.password.errors|join:" " }}</div>{% endif %}
       </div>
       <div class="col-12">
@@ -35,6 +44,9 @@
       </div>
     </form>
   </section>
+    </div>
+  </div>
 </main>
+<script src="/js/connexion.js"></script>
 </body>
 </html>

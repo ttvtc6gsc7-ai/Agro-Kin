@@ -34,48 +34,9 @@ if ("IntersectionObserver" in window) {
   revealItems.forEach(item => item.classList.add("is-visible"));
 }
 
-// Messages informatifs alternés dans le bandeau de présentation.
-const heroMessage = document.getElementById("heroMessage");
-const heroHeadlineMessage = document.getElementById("heroHeadlineMessage");
-const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-if (heroMessage && !motionPreference.matches) {
-  const headlines = [
-    heroHeadlineMessage?.textContent || "Et si la technologie prenait soin de vos cultures\u00a0?",
-    "Un suivi attentif pour chaque parcelle.",
-    "Mieux comprendre l’humidité de vos sols.",
-    "Une irrigation suivie avec précision."
-  ];
-  const messages = [
-    heroMessage.textContent,
-    "Consultez les mesures d’humidité, les missions et les événements observés pour comprendre l’évolution de chaque parcelle.",
-    "RoboAgri-Kin rassemble les informations de supervision afin de faciliter le suivi des besoins en eau des cultures.",
-    "Consultez les observations enregistrées sur le serveur et préparez les missions de vos parcelles."
-  ];
-  let messageIndex = 0;
-  let fadeTimer;
-  const messageTimer = window.setInterval(() => {
-    if (document.visibilityState !== "visible") return;
-    heroMessage.classList.add("is-changing");
-    heroHeadlineMessage?.classList.add("is-changing");
-    fadeTimer = window.setTimeout(() => {
-      messageIndex = (messageIndex + 1) % messages.length;
-      heroMessage.textContent = messages[messageIndex];
-      if (heroHeadlineMessage) heroHeadlineMessage.textContent = headlines[messageIndex];
-      heroMessage.classList.remove("is-changing");
-      heroHeadlineMessage?.classList.remove("is-changing");
-    }, 550);
-  }, 7000);
-
-  const stopMessagesForReducedMotion = event => {
-    if (!event.matches) return;
-    window.clearInterval(messageTimer);
-    window.clearTimeout(fadeTimer);
-    heroMessage.classList.remove("is-changing");
-    heroHeadlineMessage?.classList.remove("is-changing");
-  };
-  if (motionPreference.addEventListener) {
-    motionPreference.addEventListener("change", stopMessagesForReducedMotion);
-  } else {
-    motionPreference.addListener(stopMessagesForReducedMotion);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && landingNav.classList.contains("open")) {
+    menuToggle.click();
+    menuToggle.focus();
   }
-}
+});

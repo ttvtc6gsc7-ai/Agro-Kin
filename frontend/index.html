@@ -11,37 +11,33 @@
   <link href="css/amelioration.css" rel="stylesheet">
 </head>
 <body class="landing-page">
-  <section class="welcome-splash" id="welcomeSplash" hidden role="dialog" aria-modal="true" aria-label="Bienvenue sur RoboAgri-Kin">
-    <div class="welcome-splash-content">
-      <span class="welcome-wave welcome-robot" aria-hidden="true">
-        <svg viewBox="0 0 120 110" role="img">
-          <g class="robot-antenna">
-            <path d="M60 20V10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="60" cy="7" r="6" fill="#dce9de" stroke="currentColor" stroke-width="4"/>
+  <dialog class="welcome-splash" id="welcomeSplash" aria-labelledby="welcomeTitle" aria-describedby="welcomeIntro">
+    <button class="welcome-close" type="button" id="welcomeClose" aria-label="Fermer l’écran de bienvenue"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <div class="welcome-copy">
+      <svg class="greeting-robot" viewBox="0 0 148 152" role="img" aria-labelledby="greetingRobotTitle">
+        <title id="greetingRobotTitle">Le petit robot blanc sourit et fait coucou de la main.</title>
+        <g fill="currentColor">
+          <rect x="69" y="18" width="7" height="23" rx="3"/>
+          <circle cx="72.5" cy="15" r="10"/>
+          <rect x="25" y="32" width="95" height="75" rx="23"/>
+          <rect x="47" y="99" width="52" height="26" rx="11"/>
+          <rect x="13" y="109" width="30" height="8" rx="4"/>
+        </g>
+        <rect x="42" y="50" width="61" height="39" rx="13" fill="#174c40"/>
+        <g fill="currentColor"><circle cx="59" cy="67" r="6"/><circle cx="86" cy="67" r="6"/></g>
+        <g fill="none" stroke="currentColor" stroke-linecap="round">
+          <path d="M60 79q12 9 25 0" stroke-width="4"/>
+          <g class="greeting-hand">
+            <path d="m105 112 15 17" stroke-width="8"/>
+            <path d="m120 129 10-7m-10 7 12 1" stroke-width="4.5"/>
           </g>
-          <rect x="22" y="24" width="76" height="58" rx="18" fill="#edf4ee" stroke="currentColor" stroke-width="5"/>
-          <rect x="33" y="36" width="54" height="34" rx="12" fill="#183d32"/>
-          <circle cx="48" cy="51" r="5" fill="#dce9de"/>
-          <circle cx="72" cy="51" r="5" fill="#dce9de"/>
-          <path d="M50 63c5 4 15 4 20 0" fill="none" stroke="#dce9de" stroke-width="4" stroke-linecap="round"/>
-          <rect x="40" y="82" width="40" height="17" rx="8" fill="#edf4ee" stroke="currentColor" stroke-width="5"/>
-          <path d="M31 91H13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-          <g class="robot-waving-arm">
-            <path d="M89 91l18 12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-            <path d="M107 103l7-8M107 103l10 1M107 103l3 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-          </g>
-        </svg>
-      </span>
-      <h1>Bienvenue sur RoboAgri-Kin</h1>
-      <p>Supervision de l’arrosage automatique</p>
-      <button class="welcome-enter" id="welcomeEnter" type="button">Entrer</button>
+        </g>
+      </svg>
+      <h2 id="welcomeTitle">Bienvenue sur RoboAgri-Kin</h2>
+      <p id="welcomeIntro">Supervision de l’arrosage automatique</p>
+      <button class="button-primary" id="welcomeEnter" type="button" autofocus>Découvrir l’accueil <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
     </div>
-  </section>
-  <button class="landing-welcome-button" id="reopenWelcome" type="button" aria-label="Réafficher l’écran de bienvenue">
-    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
-    <span>Retour</span>
-  </button>
-
+  </dialog>
   <header class="landing-header" id="top">
     <a class="landing-brand" href="index.html" aria-label="RoboAgri Kin, accueil">
       <span class="brand-mark"><i class="bi bi-flower1" aria-hidden="true"></i></span>
@@ -59,58 +55,66 @@
 
   <main class="landing-main">
     <section class="hero-section" aria-labelledby="heroTitle">
-      <div class="hero-copy">
-        <h1 id="heroTitle" class="hero-reveal hero-title" tabindex="-1"><span class="hero-title-message" id="heroHeadlineMessage">Et si la technologie prenait soin de vos cultures&nbsp;?</span></h1>
-        <p class="hero-description hero-reveal hero-message" id="heroMessage" aria-live="polite" aria-atomic="true">Découvrez RoboAgri Kin, une nouvelle approche de la supervision agricole intelligente. Un robot conçu pour surveiller vos cultures et intervenir avec précision là où elles en ont besoin.</p>
-        <p class="hero-context">Robotique agricole · Kinshasa</p>
-        <div class="hero-actions hero-reveal">
-          <a class="button-primary" href="dashboard.html">Découvrir l'application <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-          <a class="text-link" href="#fonctionnalites">Explorer les fonctionnalités <i class="bi bi-arrow-down" aria-hidden="true"></i></a>
-        </div>
-        <p class="hero-footnote hero-reveal"><i class="bi bi-info-circle" aria-hidden="true"></i> Projet universitaire · supervision agricole</p>
+      <div class="hero-visual" aria-hidden="true">
+        <img src="images/champ.jpg" alt="" fetchpriority="high">
       </div>
-      <figure class="hero-visual hero-reveal" aria-labelledby="heroVisualCaption">
-        <img src="images/champ.jpg" alt="Robot agricole travaillant un champ au lever du soleil" fetchpriority="high">
-        <div class="hero-image-shade" aria-hidden="true"></div>
-        <figcaption class="hero-image-caption">
-          <span class="caption-icon"><i class="bi bi-broadcast-pin" aria-hidden="true"></i></span>
-          <span><strong>Observer. Comprendre. Agir.</strong><small>La précision au rythme du vivant.</small></span>
-        </figcaption>
-      </figure>
-      <div class="hero-bottom-note"><span>01</span><span class="note-line"></span><span>Une agriculture plus précise commence ici.</span></div>
+      <div class="hero-copy hero-reveal">
+        <div class="mascot-greeting">
+          <svg class="welcome-mascot" viewBox="0 0 126 104" role="img" aria-label="Petit robot agricole qui salue de la main">
+            <ellipse cx="60" cy="98" rx="34" ry="4" fill="#0d281e" opacity=".6"/>
+            <g stroke="#183d32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M52 25V13" stroke="#d4ebb0"/>
+              <path d="M52 15Q49 2 67 3Q64 16 52 15Z" fill="#b9db83"/>
+              <g class="mascot-hand" fill="#e4ecd7">
+                <path d="m76 71 14-3 11-18" fill="none" stroke="#bad1ad" stroke-width="7"/>
+                <path d="m97 54-7-9q-2-4 2-5l6 5-1-11q0-4 4-3l3 11 2-13q2-4 5-1l-1 15 4-7q3-3 5 1l-5 13q-6 12-17 4Z"/>
+              </g>
+              <rect x="36" y="63" width="44" height="26" rx="9" fill="#b6d78e"/>
+              <rect x="25" y="27" width="63" height="43" rx="14" fill="#edf3e5"/>
+              <rect x="32" y="34" width="49" height="28" rx="10" fill="#22473a"/>
+              <path d="M40 46q3-5 6 0m18 0q3-5 6 0m-20 6q5 5 10 0" fill="none" stroke="#d4edac"/>
+              <rect x="30" y="84" width="54" height="12" rx="6" fill="#68836e"/>
+              <path d="M39 90h4m9 0h5m9 0h6" stroke="#dbe7cf"/>
+            </g>
+          </svg>
+          <div><strong>Bienvenue à bord !</strong><p class="hero-context">Kinshasa · Robotique agricole</p></div>
+        </div>
+        <h1 id="heroTitle" class="hero-title" tabindex="-1">Vos parcelles,<br><span>au plus près.</span></h1>
+        <p class="hero-description">Suivez l’humidité des sols, préparez les missions du robot et repérez les zones à arroser.</p>
+        <div class="hero-actions">
+          <a class="button-primary" href="dashboard.html">Ouvrir le tableau de bord <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          <a class="text-link" href="#fonctionnalites">Explorer les outils <i class="bi bi-arrow-down" aria-hidden="true"></i></a>
+        </div>
+      </div>
     </section>
 
     <section class="features-section landing-section" id="fonctionnalites" aria-labelledby="featuresTitle">
       <div class="section-heading reveal">
 
-        <h2 id="featuresTitle">L’intelligence au cœur <em>de vos champs.</em></h2>
-        <p>Une supervision claire pour mieux comprendre les besoins de chaque zone et suivre les opérations du robot.</p>
+        <h2 id="featuresTitle">Les outils de supervision</h2>
+
       </div>
       <div class="feature-grid">
         <article class="feature-card reveal">
           <span class="feature-icon"><i class="bi bi-moisture" aria-hidden="true"></i></span>
-          <p class="feature-number">01 / OBSERVER</p>
           <h3>Surveillance intelligente</h3>
           <p>Suivez les mesures d’humidité du sol et consultez les informations remontées pour chaque zone.</p>
           <a href="mesures.html">Voir les mesures <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </article>
         <article class="feature-card reveal">
           <span class="feature-icon"><i class="bi bi-droplet-half" aria-hidden="true"></i></span>
-          <p class="feature-number">02 / PRÉCISER</p>
           <h3>Intervention ciblée</h3>
           <p>Repérez les zones qui pourraient nécessiter un arrosage grâce aux mesures et seuils configurés.</p>
           <a href="irrigation.html">Voir le suivi d’irrigation <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </article>
         <article class="feature-card reveal">
           <span class="feature-icon"><i class="bi bi-radar" aria-hidden="true"></i></span>
-          <p class="feature-number">03 / SÉCURISER</p>
           <h3>Détection des obstacles</h3>
           <p>Consultez les alertes et incidents signalés pendant les déplacements et les missions du robot.</p>
           <a href="incidents.html">Consulter les alertes <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </article>
         <article class="feature-card reveal">
           <span class="feature-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
-          <p class="feature-number">04 / SUIVRE</p>
           <h3>Suivi des opérations</h3>
           <p>Retrouvez l’état, la progression et les événements associés aux activités observées.</p>
           <a href="robot.html">Suivre l’état du robot <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
@@ -136,7 +140,10 @@
       <span class="brand-mark"><i class="bi bi-flower1" aria-hidden="true"></i></span>
       <span>RoboAgri <strong>Kin</strong></span>
     </a>
-    <p>La technologie au rythme de la nature.</p>
+    <button class="landing-welcome-button" id="reopenWelcome" type="button" aria-label="Réafficher l’écran de bienvenue">
+    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+    <span>Écran de bienvenue</span>
+  </button>
     <span>© <span id="currentYear"></span> RoboAgri Kin · Projet universitaire</span>
   </footer>
   <script src="js/landing.js"></script>
