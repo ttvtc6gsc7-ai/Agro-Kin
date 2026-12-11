@@ -159,6 +159,22 @@ main { margin-left: 264px; padding: 2rem 2.5rem 3rem; min-height: calc(100vh - 5
 .dashboard-chart-card { min-width: 0; }
 .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .7rem; }
 .card-heading h2 { margin: 0; }
+.releves-direct {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: .85rem 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.releves-direct div { border-top: 1px solid var(--bord); padding-top: .65rem; }
+.releves-direct dt { color: var(--muted); font-weight: 500; font-size: .82rem; }
+.releves-direct dd { color: var(--vf); font-weight: 650; margin: .15rem 0 0; overflow-wrap: anywhere; }
+.releves-direct div:nth-child(-n+2) dd { font-size: 1.35rem; line-height: 1.2; }
+#journalESP .table-responsive { max-height: 24rem; }
+#journalESP th { position: sticky; top: 0; background: var(--vcb); }
+#journalESP td { white-space: nowrap; font-size: .84rem; }
+@media (max-width: 575px) {
+  .releves-direct { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .card-heading .eyebrow { margin-bottom: .3rem; }
 .subtle-link { color: var(--vf2); font-size: .78rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .subtle-link:hover { color: var(--vf); }

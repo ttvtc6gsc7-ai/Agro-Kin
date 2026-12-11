@@ -55,6 +55,10 @@ Les réglages actuels sont destinés au développement local. Les seuils, étalo
 
 ## Pilotage Wi-Fi de l’ESP32
 
+Après la mise à jour, lancez `python manage.py migrate` dans `backend`. Avec `python manage.py runserver`, Django lit automatiquement `http://192.168.4.1/status` toutes les deux secondes, même navigateur fermé. Avec un autre serveur WSGI ou ASGI, lancez une seule instance de `python manage.py collecter_esp32` en parallèle. Le PC qui exécute Django doit être connecté au Wi-Fi du robot.
+
+Le premier relevé complet associe la carte au robot portant cette adresse IP ou crée sa fiche. Les 11 champs et l’heure de réception sont conservés dans `ReleveESP32`. Le pourcentage d’humidité provient de la carte. Les relevés sont consultables dans Mesures et Historique, par pages de 30, indépendamment des mesures par zone et par mission. Après six secondes sans nouveau relevé, le dernier état est indiqué hors ligne. À deux secondes par relevé, une journée de connexion continue représente environ 43 200 entrées.
+
 Connectez le poste Django au Wi-Fi RoboAgri-Kin et ouvrez Pilotage du robot et autres avec un compte Operateur ou Administrateur. Vérifiez la connexion, puis maintenez une direction (souris, tactile ou touche Entrée/Espace sur le bouton). Relâcher demande l’arrêt. La cible est la carte du réseau local à 192.168.4.1, indépendamment du robot sélectionné dans la surveillance.
 
 La carte doit fournir GET /status (JSON avec le champ texte etat) et GET /cmd?move=F|B|L|R|S. Le firmware doit arrêter les moteurs si les commandes cessent. Le ZIP fournit le protocole et la télécommande, sans sketch ni brochage.

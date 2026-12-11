@@ -107,7 +107,7 @@
       stop.disabled = false;
       activerDirections(true);
     } catch (erreur) {
-      liaison.textContent = erreur.statut === 403 ? erreur.message :
+      liaison.textContent = erreur.statut === 502 ? erreur.details : erreur.statut === 403 ? erreur.message :
         "ESP32 injoignable. Vérifiez le réseau du poste serveur et réessayez.";
     } finally {
       verifier.disabled = false;

@@ -2,6 +2,18 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 
+class ReleveESP32(models.Model):
+    """Un instantané du point d'accès fixe, indépendant des mesures de mission."""
+    robot = models.ForeignKey("missions.Robot", on_delete=models.PROTECT, related_name="releves_esp32")
+    date_heure = models.DateTimeField()
+    # Le firmware ne fournit pas d'identifiant. Un seul relevé par période de collecte.
+    periode = models.BigIntegerField(unique=True)
+    donnees = models.JSONField()
+
+    class Meta:
+        ordering = ["-periode"]
+
+
 class Etalonnage(models.Model):
     class Etat(models.TextChoices):
         ACTIF = "actif", "Actif"

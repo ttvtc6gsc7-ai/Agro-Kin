@@ -61,9 +61,9 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'api',
     'django.contrib.staticfiles',
     'rest_framework',
-    'api',
 
         # Applications RoboAgri-Kin
     'parcelles',

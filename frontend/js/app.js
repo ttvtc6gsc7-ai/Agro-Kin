@@ -395,6 +395,7 @@ const renderPage = async () => {
       return values.reduce((sum, value) => sum + value, 0) / values.length;
     }), type: "bar", marker: { color: "#8bc34a" }, name: "Valeur brute moyenne" }], { yaxis: { title: "Valeur brute moyenne" } }, "Aucune donnée de mesure par zone.");
   }
+  if ($("telemetrie")) synchroniserRobotESP();
   $("lastUpdate").textContent = `Dernière mise à jour : ${dateHeure(new Date().toISOString())}`;
   $("loadError")?.remove();
 };
@@ -498,6 +499,7 @@ const demarrer = async () => {
     const utilisateur = await verifierSession();
     if (!utilisateur) return;
     $('sessionUser').textContent = utilisateur.username;
+    if ($("telemetrie")) demarrerTelemetrie();
     if (page === "pilotage") {
       $("appFooter").hidden = true;
       return;

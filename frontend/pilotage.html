@@ -9,14 +9,15 @@
 <body data-page="pilotage">
 <main>
   <h1 class="h3 mb-4">Pilotage du robot et autres</h1>
+<section id="telemetrie" class="carte mb-4" aria-label="Télémétrie ESP32"></section>
   <div class="row g-4 align-items-start">
     <div class="col-xl-7"><section class="carte"><h2>Déplacement manuel</h2>
       <p>Maintenez une direction pour rouler. Relâchez pour demander l’arrêt.</p>
       <div class="commandes" aria-label="Directions">
         <button disabled data-move="F"><i class="bi bi-arrow-up"></i>Avancer</button>
-        <button disabled data-move="L"><i class="bi bi-arrow-left"></i>Droite</button>
+        <button disabled data-move="L"><i class="bi bi-arrow-left"></i>Gauche</button>
         <button disabled id="stop"><i class="bi bi-stop-fill"></i>Arrêter</button>
-        <button disabled data-move="R"><i class="bi bi-arrow-right"></i>Gauche</button>
+        <button disabled data-move="R"><i class="bi bi-arrow-right"></i>Droite</button>
         <button disabled data-move="B"><i class="bi bi-arrow-down"></i>Reculer</button>
       </div>
       <p role="status" id="commandeInfo" class="mb-0">Aucune commande envoyée.</p>
@@ -31,5 +32,5 @@
     </section></div>
   </div>
 </main>
-<script src="js/api.js"></script><script src="js/app.js"></script><script src="js/pilotage.js"></script>
+<script src="js/api.js"></script><script src="js/telemetrie.js"></script><script src="js/app.js"></script><script src="js/pilotage.js"></script>
 </body></html>
