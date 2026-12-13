@@ -5,7 +5,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from .permissions import IsOperatorOrAdmin
-from .telemetrie import ADRESSE, ErreurCarte, collecter
+from .telemetrie import ADRESSE, ErreurCarte, collecter, lire_carte
 
 
 @api_view(["GET", "POST"])
@@ -18,18 +18,20 @@ def pilotage(request):
             return Response({"detail": str(exc)}, status=502)
 
     code = request.data.get("move") if isinstance(request.data, dict) else None
-    if code not in ("F", "B", "L", "R", "S"):
+    if code not in ("F", "B", "L", "R", "S", "A"):
         return Response({"detail": "Direction inconnue."}, status=400)
     chemin = f"/cmd?move={code}"
 
     carte = HTTPConnection(ADRESSE, timeout=1.5)
     try:
+        if code == "A" and lire_carte().get("version") != "RoboAgri-V4":
+            return Response({"detail": "Le pilotage automatique temporisé nécessite la V4."}, status=409)
         carte.request("GET", chemin, headers={"Cache-Control": "no-store"})
         reponse = carte.getresponse()
         if not 200 <= reponse.status < 300:
             raise ValueError("Réponse refusée")
         return Response(status=204)
-    except (OSError, HTTPException, ValueError):
+    except (OSError, HTTPException, ValueError, ErreurCarte):
         return Response({"detail": "Aucune confirmation de l’ESP32. Vérifiez le Wi-Fi du poste serveur."}, status=502)
     finally:
         carte.close()

@@ -17,6 +17,8 @@ from missions.services import ErreurMission, ajouter_etape, creer_mission, enreg
 from parcelles.models import Culture, Parcelle, Seuil, Zone
 
 from .authentication import RobotTokenAuthentication
+from .missions_esp32 import accuser_mission_v4, est_robot_v4, relever_etape
+from .telemetrie import ErreurCarte
 from .permissions import IsAdminRole, IsHumanAuthenticated, IsOperatorOrAdmin, IsOperatorOrAdminOrReadOnly, IsRobotAuthenticated
 from .serializers import *
 
@@ -45,7 +47,17 @@ class MissionViewSet(HumanModelViewSet):
             ajouter_etape(mission=serializer.instance, zone=zone, ordre=ordre)
     @action(detail=True, methods=["post"])
     def envoyer(self, request, pk=None):
-        try: return Response(MissionSerializer(preparer_envoi_mission(mission=self.get_object())).data)
+        try:
+            mission = self.get_object()
+            v4 = est_robot_v4(mission.robot)
+            if v4 and mission.statut == Mission.Statut.EN_COURS:
+                return Response(MissionSerializer(mission).data)
+            mission = preparer_envoi_mission(mission=mission)
+            if v4:
+                mission = accuser_mission_v4(mission)
+            return Response(MissionSerializer(mission).data)
+        except ErreurCarte as exc:
+            return Response({"detail": str(exc)}, status=502)
         except ErreurMission as exc: raise ValidationError({"detail": str(exc)})
 
 class EtapeMissionViewSet(HumanModelViewSet):
@@ -53,6 +65,17 @@ class EtapeMissionViewSet(HumanModelViewSet):
     serializer_class = EtapeMissionSerializer
     def perform_create(self, serializer):
         serializer.instance = ajouter_etape(mission=serializer.validated_data["mission"], zone=serializer.validated_data["zone"], ordre=serializer.validated_data["ordre"], description=serializer.validated_data.get("description", ""))
+
+    @action(detail=True, methods=["post"])
+    def relever(self, request, pk=None):
+        """Confirmer que le robot est positionné dans la zone et lire la sonde."""
+        try:
+            mesure = relever_etape(self.get_object())
+        except ErreurCarte as exc:
+            return Response({"detail": str(exc)}, status=502)
+        except ErreurMission as exc:
+            return Response({"detail": str(exc)}, status=409)
+        return Response(MesureSerializer(mesure).data)
 
 class RecommandationViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsOperatorOrAdmin]
@@ -71,7 +94,10 @@ class IrrigationViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = IrrigationSerializer
     @action(detail=True, methods=["post"])
     def envoyer(self, request, pk=None):
-        try: return Response(IrrigationSerializer(marquer_commande_envoyee(irrigation=self.get_object())).data)
+        irrigation = self.get_object()
+        if est_robot_v4(irrigation.mesure_source.robot):
+            return Response({"detail": "La V4 ne possède aucune sortie de pompe configurée."}, status=409)
+        try: return Response(IrrigationSerializer(marquer_commande_envoyee(irrigation=irrigation)).data)
         except ErreurIrrigation as exc: raise ValidationError({"detail": str(exc)})
 
 @api_view(["GET"])

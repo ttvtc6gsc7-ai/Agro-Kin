@@ -44,6 +44,7 @@ class Mesure(models.Model):
 
     zone = models.ForeignKey("parcelles.Zone", on_delete=models.PROTECT, related_name="mesures")
     mission = models.ForeignKey("missions.Mission", on_delete=models.PROTECT, related_name="mesures")
+    etape = models.ForeignKey("missions.EtapeMission", null=True, blank=True, on_delete=models.PROTECT, related_name="mesures")
     robot = models.ForeignKey("missions.Robot", on_delete=models.PROTECT, related_name="mesures")
     valeur_brute = models.DecimalField(max_digits=8, decimal_places=2)
     humidite = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
@@ -55,6 +56,10 @@ class Mesure(models.Model):
 
     class Meta:
         ordering = ["-date_heure"]
+        constraints = [
+            models.UniqueConstraint(fields=["etape"], condition=models.Q(est_valide=True),
+                                    name="une_mesure_valide_par_etape_v4"),
+        ]
 
     def __str__(self):
         return f"Mesure {self.pk} - {self.zone}"

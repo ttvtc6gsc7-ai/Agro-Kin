@@ -30,7 +30,7 @@ Le navigateur utilise la session Django et le CSRF ; HTTP Basic et JWT ne sont p
 
 `GET /api/supervision/` fournit les données réelles. Les formulaires écrivent dans `/api/cultures/`, `/api/parcelles/`, `/api/zones/` et `/api/missions/`. La création d’une mission accepte `robot`, `date_mission` et une liste `zones` ordonnée ; la mission et ses étapes sont enregistrées ensemble, sans envoi automatique au robot.
 
-Les robots utilisent `X-Robot-Id` et `X-Robot-Token` sur les routes `/api/robot/`. L’intégration ne remplace pas le firmware et ne prouve pas une communication avec un robot physique. Les valeurs absentes ne sont pas inventées, et la connexion affichée vient de l’état déclaré en base.
+Les robots utilisent `X-Robot-Id` et `X-Robot-Token` sur les routes `/api/robot/`. Pour la V4 en point d’accès Wi-Fi, Django ouvre la connexion vers la carte. La dernière réception valide horodate sa présence en base.
 
 ## Documentation et sauvegarde
 
@@ -57,8 +57,8 @@ Les réglages actuels sont destinés au développement local. Les seuils, étalo
 
 Après la mise à jour, lancez `python manage.py migrate` dans `backend`. Avec `python manage.py runserver`, Django lit automatiquement `http://192.168.4.1/status` toutes les deux secondes, même navigateur fermé. Avec un autre serveur WSGI ou ASGI, lancez une seule instance de `python manage.py collecter_esp32` en parallèle. Le PC qui exécute Django doit être connecté au Wi-Fi du robot.
 
-Le premier relevé complet associe la carte au robot portant cette adresse IP ou crée sa fiche. Les 11 champs et l’heure de réception sont conservés dans `ReleveESP32`. Le pourcentage d’humidité provient de la carte. Les relevés sont consultables dans Mesures et Historique, par pages de 30, indépendamment des mesures par zone et par mission. Après six secondes sans nouveau relevé, le dernier état est indiqué hors ligne. À deux secondes par relevé, une journée de connexion continue représente environ 43 200 entrées.
+Le premier relevé complet associe la carte au robot portant cette adresse IP ou crée sa fiche. Les 11 champs communs, la version si disponible, les diagnostics supplémentaires de la V4 et l’heure de réception sont conservés dans `ReleveESP32`. Le pourcentage d’humidité provient de la carte. Les relevés sont consultables dans Mesures et Historique, par pages de 30, indépendamment des mesures par zone et par mission. Après six secondes sans nouveau relevé, le dernier état est indiqué hors ligne. À deux secondes par relevé, une journée de connexion continue représente environ 43 200 entrées.
 
 Connectez le poste Django au Wi-Fi RoboAgri-Kin et ouvrez Pilotage du robot et autres avec un compte Operateur ou Administrateur. Vérifiez la connexion, puis maintenez une direction (souris, tactile ou touche Entrée/Espace sur le bouton). Relâcher demande l’arrêt. La cible est la carte du réseau local à 192.168.4.1, indépendamment du robot sélectionné dans la surveillance.
 
-La carte doit fournir GET /status (JSON avec le champ texte etat) et GET /cmd?move=F|B|L|R|S. Le firmware doit arrêter les moteurs si les commandes cessent. Le ZIP fournit le protocole et la télécommande, sans sketch ni brochage.
+La carte fournit `GET /status` et `GET /cmd?move=F|B|L|R|S`. Le sketch ESP32 du projet se trouve dans [robot/RoboAgri_V4](robot/RoboAgri_V4/RoboAgri_V4.ino). Le [guide terrain V4](robot/README.md) décrit le téléversement, le contrôle de la liaison et les mesures par étape de mission.

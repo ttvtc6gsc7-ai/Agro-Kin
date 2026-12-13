@@ -13,8 +13,9 @@ from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
+from incidents.services import enregistrer_incident
 from mesures.models import ReleveESP32
-from missions.models import Robot
+from missions.models import Mission, Robot
 from .permissions import IsOperatorOrAdmin
 
 
@@ -49,17 +50,42 @@ def valider_etat(donnees):
     distance = donnees["distance_cm"]
     if distance is not None and (type(distance) not in (int, float) or not 0 <= distance < math.inf):
         raise ValueError
-    return {k: donnees[k] for k in (*textes, "capteur_connecte", "pilote_auto", "humidite_brute",
+    etat = {k: donnees[k] for k in (*textes, "capteur_connecte", "pilote_auto", "humidite_brute",
                                     "humidite_sol", "vitesse", "distance_cm")}
+    if "version" in donnees:
+        version = donnees["version"]
+        if not isinstance(version, str) or not 1 <= len(version) <= 64:
+            raise ValueError
+        etat["version"] = version
+    if etat.get("version") == "RoboAgri-V4":
+        for cle in ("brut_min", "brut_max", "adc_sec", "adc_humide", "mission", "etape"):
+            maximum = 2147483647 if cle in ("mission", "etape") else 4095
+            if type(donnees.get(cle)) is not int or not 0 <= donnees[cle] <= maximum:
+                raise ValueError
+            etat[cle] = donnees[cle]
+        for cle in ("obstacles", "demarrage"):
+            if type(donnees.get(cle)) is not int or not 0 <= donnees[cle] <= 0xFFFFFFFF:
+                raise ValueError
+            etat[cle] = donnees[cle]
+        if not (etat["brut_min"] <= etat["humidite_brute"] <= etat["brut_max"]
+                and etat["adc_humide"] < etat["adc_sec"]):
+            raise ValueError
+        if etat["capteur_connecte"]:
+            plage = etat["adc_sec"] - etat["adc_humide"]
+            brut = etat["humidite_brute"]
+            if (not etat["adc_humide"] <= brut <= etat["adc_sec"]
+                    or humidite != ((etat["adc_sec"] - brut) * 100 + plage // 2) // plage):
+                raise ValueError
+    return etat
 
 
-def lire_carte():
+def lire_carte(chemin="/status", methode="GET"):
     carte = HTTPConnection(ADRESSE, timeout=1.5)
     try:
-        carte.request("GET", "/status", headers={"Cache-Control": "no-store"})
+        carte.request(methode, chemin, headers={"Cache-Control": "no-store"})
         reponse = carte.getresponse()
         if not 200 <= reponse.status < 300:
-            raise ErreurCarte("Réponse HTTP refusée par l’ESP32.")
+            raise ErreurCarte(f"Requête {chemin.split('?')[0]} refusée par l’ESP32 (HTTP {reponse.status}).")
         corps = reponse.read(4097)
         if len(corps) > 4096:
             raise ValueError
@@ -72,7 +98,7 @@ def lire_carte():
     except (OSError, HTTPException) as exc:
         raise ErreurCarte("ESP32 injoignable. Vérifiez le Wi-Fi du poste serveur.") from exc
     except (KeyError, ValueError, RecursionError) as exc:
-        raise ErreurCarte("Réponse /status de l’ESP32 incomplète ou illisible.") from exc
+        raise ErreurCarte("Réponse de l’ESP32 incomplète ou illisible.") from exc
     finally:
         carte.close()
 
@@ -96,6 +122,16 @@ def enregistrer(donnees, maintenant):
         Robot.objects.filter(pk=robot.pk).update(
             etat_connexion=Robot.EtatConnexion.CONNECTE, derniere_connexion=maintenant
         )
+        if donnees.get("version") == "RoboAgri-V4" and donnees["obstacles"]:
+            precedent = robot.releves_esp32.filter(periode__lt=periode).first()
+            avant = precedent.donnees if precedent else {}
+            meme_session = (avant.get("demarrage") == donnees["demarrage"]
+                            and avant.get("mission") == donnees["mission"])
+            difference = donnees["obstacles"] - (avant["obstacles"] if meme_session else 0)
+            if difference > 0:
+                mission = robot.missions.filter(pk=donnees["mission"], statut=Mission.Statut.EN_COURS).first()
+                enregistrer_incident(type_incident="obstacle", robot=robot, mission=mission,
+                                     description=f"Obstacle détecté par le robot ({difference} détection(s)).")
     return releve
 
 
@@ -105,6 +141,21 @@ def collecter():
         if len(donnees) > 1:
             enregistrer(donnees, timezone.now())
         return donnees
+
+
+@transaction.atomic
+def constater_deconnexion():
+    robots = Robot.objects.filter(
+        Exists(ReleveESP32.objects.filter(robot_id=OuterRef("pk"))),
+        adresse_ip=ADRESSE, etat_connexion=Robot.EtatConnexion.CONNECTE,
+        derniere_connexion__lt=timezone.now() - EXPIRATION,
+    )
+    for robot in robots:
+        if robots.filter(pk=robot.pk).update(etat_connexion=Robot.EtatConnexion.DECONNECTE):
+            mission = robot.missions.filter(statut=Mission.Statut.EN_COURS).first()
+            if mission:
+                enregistrer_incident(type_incident="communication", description="Liaison Wi-Fi perdue pendant la mission.",
+                                     robot=robot, mission=mission)
 
 
 def collecter_en_continu():
@@ -122,11 +173,7 @@ def collecter_en_continu():
                 if str(exc) != dernier_probleme:
                     dernier_probleme = str(exc)
                     logger.warning("%s", exc)
-                Robot.objects.filter(
-                    Exists(ReleveESP32.objects.filter(robot_id=OuterRef("pk"))),
-                    adresse_ip=ADRESSE, etat_connexion=Robot.EtatConnexion.CONNECTE,
-                    derniere_connexion__lt=timezone.now() - EXPIRATION,
-                ).update(etat_connexion=Robot.EtatConnexion.DECONNECTE)
+                constater_deconnexion()
         except DatabaseError:
             logger.exception("Impossible d’enregistrer la télémétrie ESP32.")
         finally:

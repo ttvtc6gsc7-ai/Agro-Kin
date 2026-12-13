@@ -34,8 +34,10 @@ def preparer_envoi_mission(*, mission):
         raise ErreurMission("Une mission doit comporter au moins quatre étapes avant son lancement.")
     if mission.robot.etat_connexion != Robot.EtatConnexion.CONNECTE:
         raise ErreurMission("Le robot n'est pas disponible.")
-    if Mission.objects.filter(robot=mission.robot, statut=Mission.Statut.EN_COURS).exclude(pk=mission.pk).exists():
-        raise ErreurMission("Ce robot exécute déjà une mission active.")
+    autres = Mission.objects.filter(robot=mission.robot).exclude(pk=mission.pk)
+    if (autres.filter(statut=Mission.Statut.EN_COURS).exists()
+            or autres.filter(statut=Mission.Statut.PLANIFIEE, etat_transmission=Mission.EtatTransmission.ENVOYEE).exists()):
+        raise ErreurMission("Ce robot a déjà une mission active ou en attente de confirmation.")
 
     mission.etat_transmission = Mission.EtatTransmission.ENVOYEE
     mission.save(update_fields=["etat_transmission"])
