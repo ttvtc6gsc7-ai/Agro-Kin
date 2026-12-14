@@ -1,4 +1,5 @@
-"""Échange de mission sur le Wi-Fi de la V4, à l'initiative de Django."""
+"""Échanges de mission sur le point d’accès local de la V4 et de la V5."""
+from urllib.parse import urlencode
 from uuid import uuid4
 
 from django.db import transaction
@@ -9,24 +10,78 @@ from irrigation.services import analyser_mesure_pour_irrigation
 from mesures.models import Mesure
 from missions.models import EtapeMission, Mission
 from missions.services import ErreurMission, enregistrer_accuse_reception, terminer_mission
-from .telemetrie import ADRESSE, ErreurCarte, lire_carte
+from .telemetrie import ADRESSE, VERSION_V5, VERSIONS_MISSIONS, ErreurCarte, lire_carte, verrou
 
 
-def est_robot_v4(robot):
-    if robot.adresse_ip != ADRESSE:
-        return False
-    dernier = robot.releves_esp32.first()
-    return dernier is not None and dernier.donnees.get("version") == "RoboAgri-V4"
+def version_robot(robot):
+    if robot.adresse_ip == ADRESSE:
+        dernier = robot.releves_esp32.first()
+        if dernier:
+            return dernier.donnees.get("version")
+    return None
 
 
-def transmettre(mission):
-    etat = lire_carte(f"/mission?mission={mission.pk}", "POST")
-    if etat.get("version") != "RoboAgri-V4" or etat.get("mission") != mission.pk:
-        raise ErreurCarte("L’ESP32 n’a pas confirmé cette mission.")
+def contexte(etape):
+    if not etape:
+        return dict(mission=0, etape=0, zone=0, parcelle=0, culture=0, seuil_x100=-1)
+    zone = etape.zone
+    seuil = zone.seuils.filter(actif=True).first()
+    return dict(mission=etape.mission_id, etape=etape.pk, zone=zone.pk,
+                parcelle=zone.parcelle_id, culture=zone.culture_id,
+                seuil_x100=int(seuil.valeur_min * 100) if seuil else -1)
 
 
-def accuser_mission_v4(mission):
-    transmettre(mission)
+def prochaine_etape(mission):
+    return (mission.etapes.exclude(statut=EtapeMission.Statut.TERMINEE)
+            .select_related("zone__parcelle", "zone__culture").first())
+
+
+def correspond(etat, version, attendu):
+    return etat.get("version") == version and all(etat.get(k) == v for k, v in attendu.items())
+
+
+def transmettre(version, attendu):
+    etat = lire_carte("/mission?" + urlencode(attendu), "POST")
+    if not correspond(etat, version, attendu):
+        raise ErreurCarte("L’ESP32 n’a pas confirmé la mission ou la zone demandée.")
+    return etat
+
+
+def synchroniser_contexte(etat):
+    """Restaure les identifiants après redémarrage, uniquement à l'arrêt."""
+    missions = Mission.objects.filter(robot__adresse_ip=ADRESSE)
+    mission = missions.filter(statut=Mission.Statut.EN_COURS).first()
+    if not mission and missions.filter(statut=Mission.Statut.PLANIFIEE,
+                                       etat_transmission=Mission.EtatTransmission.ENVOYEE).exists():
+        return etat
+    etape = prochaine_etape(mission) if mission else None
+    attendu = contexte(etape)
+    if not correspond(etat, VERSION_V5, attendu):
+        if etat["consigne"] != "S":
+            return dict(etat, contexte_confirme=False)
+        try:
+            etat = transmettre(VERSION_V5, attendu)
+        except ErreurCarte:
+            # Conserver le diagnostic de la carte même si la zone reste à confirmer.
+            return dict(etat, contexte_confirme=False)
+    if etape:
+        zone = etape.zone
+        etat.update(contexte_confirme=True, nom_zone=zone.nom, nom_parcelle=zone.parcelle.nom,
+                    nom_culture=zone.culture.nom, ordre=etape.ordre)
+    return etat
+
+
+def actualiser_apres_mesure():
+    with verrou:
+        etat = lire_carte()
+        if etat.get("version") == VERSION_V5:
+            synchroniser_contexte(etat)
+
+
+def accuser_mission(mission, version):
+    with verrou:
+        attendu = contexte(prochaine_etape(mission)) if version == VERSION_V5 else {"mission": mission.pk}
+        transmettre(version, attendu)
     with transaction.atomic():
         mission = Mission.objects.select_for_update().get(pk=mission.pk)
         if mission.statut == Mission.Statut.EN_COURS:
@@ -48,15 +103,17 @@ def relever_etape(etape):
     if existante:
         return existante
     verifier_etape(etape)
-    if not est_robot_v4(etape.mission.robot):
-        raise ErreurMission("Cette opération nécessite la carte V4 associée à la mission.")
-    # Réarme aussi le contexte après un redémarrage de la carte, sans mouvement.
-    transmettre(etape.mission)
-    etat = lire_carte(f"/mesure?mission={etape.mission_id}&etape={etape.pk}", "POST")
-    if (etat.get("version") != "RoboAgri-V4" or etat.get("etape") != etape.pk
-            or etat.get("mission") != etape.mission_id or etat.get("mouvement") != "S"
-            or etat.get("pilote_auto")):
-        raise ErreurCarte("La carte n’a pas confirmé une mesure à l’arrêt pour cette étape.")
+    version = version_robot(etape.mission.robot)
+    if version not in VERSIONS_MISSIONS:
+        raise ErreurMission("Cette opération requiert une carte V4 ou V5 associée à la mission.")
+    attendu = contexte(etape) if version == VERSION_V5 else {"mission": etape.mission_id}
+    with verrou:
+        transmettre(version, attendu)
+        etat = lire_carte(f"/mesure?mission={etape.mission_id}&etape={etape.pk}", "POST")
+    if (not correspond(etat, version, attendu) or etat.get("etape") != etape.pk
+            or etat.get("mouvement") != "S" or etat.get("pilote_auto")
+            or etat.get("consigne", "S") != "S"):
+        raise ErreurCarte("La carte n’a pas confirmé une mesure à l’arrêt pour cette zone.")
 
     with transaction.atomic():
         # Première instruction SQL en écriture, y compris pour SQLite : deux
@@ -68,6 +125,8 @@ def relever_etape(etape):
         if existante:
             return existante
         verifier_etape(etape)
+        if version == VERSION_V5 and contexte(etape) != attendu:
+            raise ErreurMission("Le contexte de la zone a changé. Reprenez la mesure.")
         valide = etat["capteur_connecte"]
         mesure = Mesure.objects.create(
             mission=etape.mission, zone_id=etape.zone_id, etape=etape, robot_id=etape.mission.robot_id,
@@ -87,4 +146,6 @@ def relever_etape(etape):
         etape.save(update_fields=["statut", "date_fin"])
         if not etape.mission.etapes.exclude(statut=EtapeMission.Statut.TERMINEE).exists():
             terminer_mission(mission=etape.mission)
+        if version == VERSION_V5:
+            transaction.on_commit(actualiser_apres_mesure, robust=True)
         return mesure

@@ -1,3 +1,13 @@
+const guideRoot = location.protocol === 'file:' ? '../' : './';
+const guides = document.createElement('div');
+guides.className = 'related-guides';
+guides.innerHTML = `
+  <span>Guides du projet</span>
+  <strong aria-current="page">Backend</strong>
+  <a href="${guideRoot}base-de-donnees.html">Base de données <span aria-hidden="true">→</span></a>
+  <a href="${guideRoot}frontend.html">Frontend <span aria-hidden="true">→</span></a>`;
+document.querySelector('aside .brand').after(guides);
+
 const search = document.querySelector('#search');
 const chapters = [...document.querySelectorAll('[data-chapter]')];
 const links = [...document.querySelectorAll('nav a')];

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Base de données · Documentation RoboAgri Kin</title>
+  <meta name="description" content="Explorez les 13 tables de RoboAgri Kin et suivez une mesure d’humidité, du capteur ESP32 à la décision d’arrosage.">
+  <link rel="stylesheet" href="guides.css">
+  <script src="guides.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="mast">
+    <button id="menu" aria-label="Ouvrir le sommaire" aria-controls="sommaire" aria-expanded="false"><i class="bi bi-list"></i></button>
+    <a class="brand" href="#contenu"><i class="bi bi-flower1"></i>RoboAgri Kin</a>
+    <span class="mast-label">Documentation</span>
+    <a class="app" href="/dashboard.html">Retour à l’application <i class="bi bi-arrow-up-right"></i></a>
+    <button id="print" aria-label="Imprimer le guide" title="Imprimer ou enregistrer en PDF"><i class="bi bi-printer"></i><span>Imprimer</span></button>
+  </header>
+  <div class="layout">
+    <aside id="sommaire" aria-label="Navigation du guide">
+      <div class="search-box">
+        <label><i class="bi bi-search"></i><input id="search" type="search" placeholder="Rechercher…" aria-label="Rechercher dans ce guide" autocomplete="off"><kbd>/</kbd></label>
+        <div id="results" hidden></div>
+      </div>
+      <nav aria-label="Guides du projet">
+        <h2>Guides du projet</h2>
+        <a href="backend/index.html" class="backend"><i class="bi bi-hdd-stack"></i>Backend</a>
+        <a href="base-de-donnees.html" aria-current="page"><i class="bi bi-database"></i>Base de données</a>
+        <a href="frontend.html"><i class="bi bi-window-sidebar"></i>Frontend</a>
+      </nav>
+      <nav aria-label="Sur cette page" id="chapitres"><h2>Sur cette page</h2></nav>
+      <a class="back-top" href="#contenu"><i class="bi bi-arrow-up"></i> Haut de page</a>
+    </aside>
+    <div class="shade" hidden></div>
+    <main id="contenu" tabindex="-1">
+      <h1>Base de données</h1>
+      <p class="lead">Explorez les 13 tables de RoboAgri Kin et suivez une mesure d’humidité, du capteur ESP32 à la décision d’arrosage.</p>
+      <section id="schema">
+        <div class="panel">
+          <div class="toolbar">
+            <h2>Schéma relationnel</h2>
+            <select id="diagram" aria-label="Choisir les relations à explorer">
+              <option value="Zone">Parcelles et zones</option>
+              <option value="Mission">Missions et robots</option>
+              <option value="Mesure">Mesures et irrigation</option>
+            </select>
+          </div>
+          <div class="map" id="map"></div>
+          <div class="caption"><i class="bi bi-info-circle"></i><span id="relation" aria-live="polite">Sélectionnez une table pour consulter ses champs.</span></div>
+        </div>
+        <p>Une <strong>clé primaire</strong> identifie une ligne. Une <strong>clé étrangère</strong> relie cette ligne à une autre table. Par exemple, <code>zone.parcelle_id</code> indique à quelle parcelle appartient la zone. Plusieurs zones peuvent partager la même parcelle.</p>
+      </section>
+      <section id="tables">
+        <h2>Dictionnaire des tables</h2>
+        <p>Django traduit les 13 modèles métier en tables dans <code>backend/db.sqlite3</code>. Ouvrez une fiche pour lire les colonnes, leurs types Django et les liens vers les autres modèles.</p>
+        <div class="dictionary">
+          <details id="table-Parcelle">
+            <summary><i class="bi bi-table"></i>Parcelle<small>4 champs</small></summary>
+            <p>Décrit le terrain, sa localisation et sa superficie. Son nom est unique.</p>
+            <div class="scroll"><table>
+              <caption>parcelles_parcelle</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">nom</th><td>CharField(100)</td><td>Unique</td></tr>
+                <tr><th scope="row">superficie</th><td>DecimalField(10, 2)</td><td>—</td></tr>
+                <tr><th scope="row">localisation</th><td>CharField(255)</td><td>—</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Culture">
+            <summary><i class="bi bi-table"></i>Culture<small>4 champs</small></summary>
+            <p>Identifie une culture et son type. Une culture peut être commune à plusieurs zones.</p>
+            <div class="scroll"><table>
+              <caption>parcelles_culture</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">nom</th><td>CharField(100)</td><td>Unique</td></tr>
+                <tr><th scope="row">description</th><td>TextField</td><td>—</td></tr>
+                <tr><th scope="row">type_culture</th><td>CharField(100)</td><td>—</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Zone">
+            <summary><i class="bi bi-table"></i>Zone<small>4 champs</small></summary>
+            <p>Associe une partie de parcelle à une culture. Son nom doit être unique à l’intérieur de cette parcelle.</p>
+            <div class="scroll"><table>
+              <caption>parcelles_zone</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">nom</th><td>CharField(100)</td><td>—</td></tr>
+                <tr><th scope="row">parcelle_id</th><td>ForeignKey</td><td>Référence <a href="#table-Parcelle">Parcelle</a></td></tr>
+                <tr><th scope="row">culture_id</th><td>ForeignKey</td><td>Référence <a href="#table-Culture">Culture</a></td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Seuil">
+            <summary><i class="bi bi-table"></i>Seuil<small>7 champs</small></summary>
+            <p>Conserve les bornes d’humidité et la durée maximale d’arrosage en secondes. Une zone ne possède qu’un seul seuil actif à la fois.</p>
+            <div class="scroll"><table>
+              <caption>parcelles_seuil</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">zone_id</th><td>ForeignKey</td><td>Référence <a href="#table-Zone">Zone</a></td></tr>
+                <tr><th scope="row">valeur_min</th><td>DecimalField(5, 2)</td><td>—</td></tr>
+                <tr><th scope="row">valeur_max</th><td>DecimalField(5, 2)</td><td>—</td></tr>
+                <tr><th scope="row">duree_max_arrosage</th><td>PositiveIntegerField</td><td>—</td></tr>
+                <tr><th scope="row">date_configuration</th><td>DateTimeField</td><td>—</td></tr>
+                <tr><th scope="row">actif</th><td>BooleanField</td><td>—</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Robot">
+            <summary><i class="bi bi-table"></i>Robot<small>7 champs</small></summary>
+            <p>Identifie la carte, conserve l’adresse IP et la dernière communication. Le champ jeton_hash contient une empreinte exclue des réponses de supervision.</p>
+            <div class="scroll"><table>
+              <caption>missions_robot</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">identifiant</th><td>UUIDField</td><td>Unique</td></tr>
+                <tr><th scope="row">nom</th><td>CharField(100)</td><td>Unique</td></tr>
+                <tr><th scope="row">adresse_ip</th><td>GenericIPAddressField</td><td>NULL admis</td></tr>
+                <tr><th scope="row">etat_connexion</th><td>CharField(20)</td><td>inconnu, connecte, deconnecte</td></tr>
+                <tr><th scope="row">derniere_connexion</th><td>DateTimeField</td><td>NULL admis</td></tr>
+                <tr><th scope="row">jeton_hash</th><td>CharField(128)</td><td>—</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Mission">
+            <summary><i class="bi bi-table"></i>Mission<small>9 champs</small></summary>
+            <p>Associe un parcours à un robot et à son créateur. Le statut suit l’exécution et etat_transmission suit la communication avec la carte.</p>
+            <div class="scroll"><table>
+              <caption>missions_mission</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">createur_id</th><td>ForeignKey</td><td>Référence auth_user</td></tr>
+                <tr><th scope="row">robot_id</th><td>ForeignKey</td><td>Référence <a href="#table-Robot">Robot</a></td></tr>
+                <tr><th scope="row">date_mission</th><td>DateTimeField</td><td>—</td></tr>
+                <tr><th scope="row">date_debut</th><td>DateTimeField</td><td>NULL admis</td></tr>
+                <tr><th scope="row">date_fin</th><td>DateTimeField</td><td>NULL admis</td></tr>
+                <tr><th scope="row">statut</th><td>CharField(20)</td><td>planifiee, en_cours, interrompue, terminee, annulee</td></tr>
+                <tr><th scope="row">etat_transmission</th><td>CharField(20)</td><td>en_attente, envoyee, accusee_reception, non_confirmee, echec</td></tr>
+                <tr><th scope="row">description</th><td>TextField</td><td>—</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-EtapeMission">
+            <summary><i class="bi bi-table"></i>EtapeMission<small>8 champs</small></summary>
+            <p>Indique la zone à visiter à un rang donné. Deux étapes d’une mission ne peuvent pas avoir le même ordre.</p>
+            <div class="scroll"><table>
+              <caption>missions_etapemission</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">mission_id</th><td>ForeignKey</td><td>Référence <a href="#table-Mission">Mission</a></td></tr>
+                <tr><th scope="row">zone_id</th><td>ForeignKey</td><td>Référence <a href="#table-Zone">Zone</a></td></tr>
+                <tr><th scope="row">ordre</th><td>PositiveIntegerField</td><td>—</td></tr>
+                <tr><th scope="row">description</th><td>TextField</td><td>—</td></tr>
+                <tr><th scope="row">date_debut</th><td>DateTimeField</td><td>NULL admis</td></tr>
+                <tr><th scope="row">date_fin</th><td>DateTimeField</td><td>NULL admis</td></tr>
+                <tr><th scope="row">statut</th><td>CharField(20)</td><td>planifiee, en_cours, terminee, ignoree</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-ReleveESP32">
+            <summary><i class="bi bi-table"></i>ReleveESP32<small>5 champs</small></summary>
+            <p>Archive l’état de la carte dans un document JSON horodaté. La période unique correspond à une tranche de deux secondes, même hors mission.</p>
+            <div class="scroll"><table>
+              <caption>mesures_releveesp32</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">robot_id</th><td>ForeignKey</td><td>Référence <a href="#table-Robot">Robot</a></td></tr>
+                <tr><th scope="row">date_heure</th><td>DateTimeField</td><td>—</td></tr>
+                <tr><th scope="row">periode</th><td>BigIntegerField</td><td>Unique</td></tr>
+                <tr><th scope="row">donnees</th><td>JSONField</td><td>—</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Etalonnage">
+            <summary><i class="bi bi-table"></i>Etalonnage<small>6 champs</small></summary>
+            <p>Définit les bornes de conversion de l’API robot classique. Le minimum doit être inférieur au maximum. Un seul étalonnage est actif par robot.</p>
+            <div class="scroll"><table>
+              <caption>mesures_etalonnage</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">robot_id</th><td>ForeignKey</td><td>Référence <a href="#table-Robot">Robot</a></td></tr>
+                <tr><th scope="row">date_etalonnage</th><td>DateTimeField</td><td>—</td></tr>
+                <tr><th scope="row">valeur_min</th><td>DecimalField(8, 2)</td><td>—</td></tr>
+                <tr><th scope="row">valeur_max</th><td>DecimalField(8, 2)</td><td>—</td></tr>
+                <tr><th scope="row">etat</th><td>CharField(10)</td><td>actif, inactif</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Mesure">
+            <summary><i class="bi bi-table"></i>Mesure<small>12 champs</small></summary>
+            <p>Conserve la lecture brute, le pourcentage éventuel et le résultat de la validation. Les essais invalides gardent leur motif. Les anciennes mesures peuvent être sans étape.</p>
+            <div class="scroll"><table>
+              <caption>mesures_mesure</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">zone_id</th><td>ForeignKey</td><td>Référence <a href="#table-Zone">Zone</a></td></tr>
+                <tr><th scope="row">mission_id</th><td>ForeignKey</td><td>Référence <a href="#table-Mission">Mission</a></td></tr>
+                <tr><th scope="row">etape_id</th><td>ForeignKey</td><td>Référence <a href="#table-EtapeMission">EtapeMission</a> · NULL admis</td></tr>
+                <tr><th scope="row">robot_id</th><td>ForeignKey</td><td>Référence <a href="#table-Robot">Robot</a></td></tr>
+                <tr><th scope="row">valeur_brute</th><td>DecimalField(8, 2)</td><td>—</td></tr>
+                <tr><th scope="row">humidite</th><td>DecimalField(5, 2)</td><td>NULL admis</td></tr>
+                <tr><th scope="row">date_heure</th><td>DateTimeField</td><td>—</td></tr>
+                <tr><th scope="row">est_valide</th><td>BooleanField</td><td>NULL admis</td></tr>
+                <tr><th scope="row">statut</th><td>CharField(10)</td><td>recue, valide, invalide</td></tr>
+                <tr><th scope="row">message_id</th><td>UUIDField</td><td>Unique</td></tr>
+                <tr><th scope="row">motif_invalidation</th><td>CharField(255)</td><td>—</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-RecommandationIrrigation">
+            <summary><i class="bi bi-table"></i>RecommandationIrrigation<small>8 champs</small></summary>
+            <p>Explique pourquoi une mesure justifie un arrosage et fixe sa durée maximale. Le couple mesure source et zone est unique.</p>
+            <div class="scroll"><table>
+              <caption>irrigation_recommandationirrigation</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">mesure_source_id</th><td>ForeignKey</td><td>Référence <a href="#table-Mesure">Mesure</a></td></tr>
+                <tr><th scope="row">zone_id</th><td>ForeignKey</td><td>Référence <a href="#table-Zone">Zone</a></td></tr>
+                <tr><th scope="row">creee_le</th><td>DateTimeField</td><td>—</td></tr>
+                <tr><th scope="row">justification</th><td>TextField</td><td>—</td></tr>
+                <tr><th scope="row">duree_max</th><td>PositiveIntegerField</td><td>—</td></tr>
+                <tr><th scope="row">autorisee_par_id</th><td>ForeignKey</td><td>Référence auth_user · NULL admis</td></tr>
+                <tr><th scope="row">autorisee_le</th><td>DateTimeField</td><td>NULL admis</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Irrigation">
+            <summary><i class="bi bi-table"></i>Irrigation<small>14 champs</small></summary>
+            <p>Suit une opération autorisée, de sa création au résultat. Les durées sont en secondes et le volume communiqué est présenté en litres.</p>
+            <div class="scroll"><table>
+              <caption>irrigation_irrigation</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">recommandation_id</th><td>ForeignKey</td><td>Référence <a href="#table-RecommandationIrrigation">RecommandationIrrigation</a></td></tr>
+                <tr><th scope="row">mesure_source_id</th><td>ForeignKey</td><td>Référence <a href="#table-Mesure">Mesure</a></td></tr>
+                <tr><th scope="row">zone_id</th><td>ForeignKey</td><td>Référence <a href="#table-Zone">Zone</a></td></tr>
+                <tr><th scope="row">mission_id</th><td>ForeignKey</td><td>Référence <a href="#table-Mission">Mission</a> · NULL admis</td></tr>
+                <tr><th scope="row">operation_id</th><td>UUIDField</td><td>Unique</td></tr>
+                <tr><th scope="row">date_irrigation</th><td>DateTimeField</td><td>—</td></tr>
+                <tr><th scope="row">duree_max</th><td>PositiveIntegerField</td><td>—</td></tr>
+                <tr><th scope="row">duree_reelle</th><td>PositiveIntegerField</td><td>NULL admis</td></tr>
+                <tr><th scope="row">volume</th><td>DecimalField(8, 2)</td><td>NULL admis</td></tr>
+                <tr><th scope="row">origine</th><td>CharField(50)</td><td>—</td></tr>
+                <tr><th scope="row">statut</th><td>CharField(25)</td><td>autorisee, commande_envoyee, executee, echec, non_confirmee</td></tr>
+                <tr><th scope="row">delai_confirmation_secondes</th><td>PositiveIntegerField</td><td>—</td></tr>
+                <tr><th scope="row">justification_operations_multiples</th><td>TextField</td><td>—</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <details id="table-Incident">
+            <summary><i class="bi bi-table"></i>Incident<small>9 champs</small></summary>
+            <p>Journalise une anomalie horodatée. Selon le contexte, elle peut concerner un robot, une mission ou une mesure. Un identifiant de message fourni évite les doublons.</p>
+            <div class="scroll"><table>
+              <caption>incidents_incident</caption>
+              <thead><tr><th>Colonne SQL</th><th>Type Django</th><th>Relations et règles</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">id</th><td>BigAutoField</td><td>Clé primaire</td></tr>
+                <tr><th scope="row">description</th><td>TextField</td><td>—</td></tr>
+                <tr><th scope="row">date_incident</th><td>DateTimeField</td><td>—</td></tr>
+                <tr><th scope="row">type_incident</th><td>CharField(100)</td><td>—</td></tr>
+                <tr><th scope="row">statut</th><td>CharField(10)</td><td>ouvert, resolu</td></tr>
+                <tr><th scope="row">mission_id</th><td>ForeignKey</td><td>Référence <a href="#table-Mission">Mission</a> · NULL admis</td></tr>
+                <tr><th scope="row">mesure_id</th><td>ForeignKey</td><td>Référence <a href="#table-Mesure">Mesure</a> · NULL admis</td></tr>
+                <tr><th scope="row">robot_id</th><td>ForeignKey</td><td>Référence <a href="#table-Robot">Robot</a> · NULL admis</td></tr>
+                <tr><th scope="row">message_id</th><td>UUIDField</td><td>Unique · NULL admis</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+        </div>
+        <p id="comptes">Les tables techniques de Django gèrent aussi les comptes, les groupes, les permissions, les sessions, le journal d’administration et les migrations. Le créateur d’une mission et la personne qui autorise un arrosage renvoient à <code>auth_user</code>.</p>
+      </section>
+      <section id="trajet">
+        <h2>Du capteur à la parcelle</h2>
+        <ol class="steps">
+          <li><strong>Recevoir le signal du robot</strong><p>Toutes les deux secondes, Django interroge <code>GET /status</code> sur la carte. Il vérifie le format, associe le robot à son adresse IP et enregistre au plus un <code>ReleveESP32</code> par période. Le navigateur peut être fermé.</p></li>
+          <li><strong>Identifier la zone prévue</strong><p>La V5 reçoit les identifiants de mission, d’étape, de zone, de parcelle et de culture, avec le seuil de la zone. Quand ils concordent, le serveur ajoute les noms au relevé JSON. L’opérateur vérifie la position sur le terrain.</p></li>
+          <li><strong>Valider une mesure de mission</strong><p>À l’arrêt, <code>POST /api/etapes/&lt;id&gt;/relever/</code> demande une lecture de la sonde. Django compare le contexte et conserve une <code>Mesure</code> reliée à l’étape. Une lecture invalide crée un incident et laisse l’étape ouverte pour un nouvel essai.</p></li>
+          <li><strong>Décider de l’arrosage</strong><p>Sous le seuil minimal actif, une mesure valide génère une recommandation. L’autorisation crée une opération distincte. La V5 actuelle ne commande aucune pompe. Le statut <code>executee</code> nécessite une confirmation de résultat.</p></li>
+        </ol>
+      </section>
+      <section id="simulation">
+        <h2>Simuler une mesure</h2>
+        <p>La V5 prend la médiane de neuf lectures sur GPIO34. Faites varier cette valeur pour observer l’effet de l’étalonnage et du seuil sur une mesure de mission fictive.</p>
+        <div class="experiment">
+          <label>Valeur brute <input id="adc" type="number" min="0" max="4095" step="1" value="2660"></label>
+          <label>Seuil minimal (%) <input id="threshold" type="number" min="0" max="100" step="0.01" value="30"></label>
+          <output id="decision" for="adc threshold" aria-live="polite"></output>
+        </div>
+        <p>Entre 1 300 et 3 000, la carte arrondit <code>(3000 − brut) × 100 / 1700</code> à l’entier le plus proche. Essayez <strong>3 000</strong> pour un vrai 0 % et <strong>4 095</strong> pour une saturation. Hors plage, l’humidité reste <code>NULL</code>. L’ancienne route <code>/api/robot/mesures/</code> applique sa propre conversion croissante selon l’étalonnage actif.</p>
+      </section>
+      <section id="integrite">
+        <h2>Intégrité et historique</h2>
+        <h3>Que se passe-t-il si une requête arrive deux fois ?</h3>
+        <p>La période unique limite les doublons de télémétrie. Pour les mesures, <code>message_id</code> est unique. Une contrainte supplémentaire autorise une seule mesure valide par étape renseignée. Les essais invalides restent consultables.</p>
+        <h3>Comment protéger les liens entre les tables ?</h3>
+        <p>Les relations protégées empêchent par exemple de supprimer une parcelle qui possède des zones. La suppression d’une mission entraîne celle de ses étapes si aucun lien protégé ne la bloque. Django regroupe les écritures d’une mesure et de ses conséquences dans une transaction.</p>
+        <h3>Comment évolue le schéma ?</h3>
+        <p>Dans <code>backend/mesures/migrations/</code>, <code>0002_releve_esp32</code> introduit le journal et <code>0003_mesure_etape_v4</code> ajoute la relation facultative vers l’étape. La V5 enrichit <code>donnees</code> en JSON. Les anciens relevés peuvent donc contenir moins de champs.</p>
+      </section>
+      <section id="sql">
+        <h2>Lire les données en SQL</h2>
+        <p>Cette requête en lecture seule retrouve la parcelle associée à chaque mesure valide en passant par sa zone. Les dix lignes les plus récentes apparaissent en premier.</p>
+        <pre><code>SELECT p.nom AS parcelle, z.nom AS zone,
+       m.humidite, m.date_heure
+FROM mesures_mesure AS m
+JOIN parcelles_zone AS z ON z.id = m.zone_id
+JOIN parcelles_parcelle AS p ON p.id = z.parcelle_id
+WHERE m.est_valide = 1
+ORDER BY m.date_heure DESC
+LIMIT 10</code></pre>
+        <p>Une base qui contient uniquement des relevés en direct donnera ici un résultat vide. Pour vérifier la dernière réception du robot, consultez le journal séparément.</p>
+        <pre><code>SELECT robot_id, date_heure, donnees
+FROM mesures_releveesp32
+ORDER BY periode DESC
+LIMIT 1</code></pre>
+      </section>
+      <footer><a href="frontend.html">Lire le guide Frontend <i class="bi bi-arrow-right"></i></a></footer>
+    </main>
+  </div>
+</body>
+</html>

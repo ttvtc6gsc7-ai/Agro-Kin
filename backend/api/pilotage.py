@@ -5,7 +5,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
 from .permissions import IsOperatorOrAdmin
-from .telemetrie import ADRESSE, ErreurCarte, collecter, lire_carte
+from .telemetrie import ADRESSE, VERSIONS_MISSIONS, ErreurCarte, collecter, lire_carte
 
 
 @api_view(["GET", "POST"])
@@ -24,10 +24,12 @@ def pilotage(request):
 
     carte = HTTPConnection(ADRESSE, timeout=1.5)
     try:
-        if code == "A" and lire_carte().get("version") != "RoboAgri-V4":
-            return Response({"detail": "Le pilotage automatique temporisé nécessite la V4."}, status=409)
-        carte.request("GET", chemin, headers={"Cache-Control": "no-store"})
+        if code == "A" and lire_carte().get("version") not in VERSIONS_MISSIONS:
+            return Response({"detail": "Le pilotage automatique temporisé nécessite la V4 ou la V5."}, status=409)
+        carte.request("GET", chemin, headers={"Cache-Control": "no-store", "X-RoboAgri-Client": "Django"})
         reponse = carte.getresponse()
+        if reponse.status == 409:
+            return Response({"detail": "Arrêt de sécurité. Vérifiez le robot, puis envoyez S pour réarmer."}, status=409)
         if not 200 <= reponse.status < 300:
             raise ValueError("Réponse refusée")
         return Response(status=204)

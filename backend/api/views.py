@@ -17,8 +17,8 @@ from missions.services import ErreurMission, ajouter_etape, creer_mission, enreg
 from parcelles.models import Culture, Parcelle, Seuil, Zone
 
 from .authentication import RobotTokenAuthentication
-from .missions_esp32 import accuser_mission_v4, est_robot_v4, relever_etape
-from .telemetrie import ErreurCarte
+from .missions_esp32 import accuser_mission, relever_etape, version_robot
+from .telemetrie import VERSIONS_MISSIONS, ErreurCarte
 from .permissions import IsAdminRole, IsHumanAuthenticated, IsOperatorOrAdmin, IsOperatorOrAdminOrReadOnly, IsRobotAuthenticated
 from .serializers import *
 
@@ -49,12 +49,12 @@ class MissionViewSet(HumanModelViewSet):
     def envoyer(self, request, pk=None):
         try:
             mission = self.get_object()
-            v4 = est_robot_v4(mission.robot)
-            if v4 and mission.statut == Mission.Statut.EN_COURS:
+            version = version_robot(mission.robot)
+            if version in VERSIONS_MISSIONS and mission.statut == Mission.Statut.EN_COURS:
                 return Response(MissionSerializer(mission).data)
             mission = preparer_envoi_mission(mission=mission)
-            if v4:
-                mission = accuser_mission_v4(mission)
+            if version in VERSIONS_MISSIONS:
+                mission = accuser_mission(mission, version)
             return Response(MissionSerializer(mission).data)
         except ErreurCarte as exc:
             return Response({"detail": str(exc)}, status=502)
@@ -95,8 +95,8 @@ class IrrigationViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=["post"])
     def envoyer(self, request, pk=None):
         irrigation = self.get_object()
-        if est_robot_v4(irrigation.mesure_source.robot):
-            return Response({"detail": "La V4 ne possède aucune sortie de pompe configurée."}, status=409)
+        if version_robot(irrigation.mesure_source.robot) in VERSIONS_MISSIONS:
+            return Response({"detail": "Cette carte ne possède aucune sortie de pompe configurée."}, status=409)
         try: return Response(IrrigationSerializer(marquer_commande_envoyee(irrigation=irrigation)).data)
         except ErreurIrrigation as exc: raise ValidationError({"detail": str(exc)})
 

@@ -74,7 +74,10 @@ def accueil(request):
 @require_GET
 def documentation(request, chemin="index.html"):
     # Seuls les fichiers du site explicatif sont exposés, jamais les scripts Python.
-    if chemin not in {"index.html", "style.css", "script.js", "verification.html"}:
+    dossier = settings.BASE_DIR.parent / "documentation"
+    if chemin in {"index.html", "style.css", "script.js", "verification.html"}:
+        dossier = dossier / "backend"
+    elif chemin not in {"base-de-donnees.html", "frontend.html", "guides.css", "guides.js"}:
         raise Http404("Document introuvable.")
-    fichier = _fichier_sous(settings.BASE_DIR.parent / "documentation" / "backend", chemin)
+    fichier = _fichier_sous(dossier, chemin)
     return FileResponse(fichier.open("rb"))

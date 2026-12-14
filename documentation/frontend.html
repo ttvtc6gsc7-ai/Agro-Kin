@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frontend · Documentation RoboAgri Kin</title>
+  <meta name="description" content="Découvrez comment les pages HTML, les styles CSS et le JavaScript transforment les données de Django en tableaux, graphiques et commandes.">
+  <link rel="stylesheet" href="guides.css">
+  <script src="guides.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="mast">
+    <button id="menu" aria-label="Ouvrir le sommaire" aria-controls="sommaire" aria-expanded="false"><i class="bi bi-list"></i></button>
+    <a class="brand" href="#contenu"><i class="bi bi-flower1"></i>RoboAgri Kin</a>
+    <span class="mast-label">Documentation</span>
+    <a class="app" href="/dashboard.html">Retour à l’application <i class="bi bi-arrow-up-right"></i></a>
+    <button id="print" aria-label="Imprimer le guide" title="Imprimer ou enregistrer en PDF"><i class="bi bi-printer"></i><span>Imprimer</span></button>
+  </header>
+  <div class="layout">
+    <aside id="sommaire" aria-label="Navigation du guide">
+      <div class="search-box">
+        <label><i class="bi bi-search"></i><input id="search" type="search" placeholder="Rechercher…" aria-label="Rechercher dans ce guide" autocomplete="off"><kbd>/</kbd></label>
+        <div id="results" hidden></div>
+      </div>
+      <nav aria-label="Guides du projet">
+        <h2>Guides du projet</h2>
+        <a href="backend/index.html" class="backend"><i class="bi bi-hdd-stack"></i>Backend</a>
+        <a href="base-de-donnees.html"><i class="bi bi-database"></i>Base de données</a>
+        <a href="frontend.html" aria-current="page"><i class="bi bi-window-sidebar"></i>Frontend</a>
+      </nav>
+      <nav aria-label="Sur cette page" id="chapitres"><h2>Sur cette page</h2></nav>
+      <a class="back-top" href="#contenu"><i class="bi bi-arrow-up"></i> Haut de page</a>
+    </aside>
+    <div class="shade" hidden></div>
+    <main id="contenu" tabindex="-1">
+      <h1>Frontend</h1>
+      <p class="lead">Découvrez comment les pages HTML, les styles CSS et le JavaScript transforment les données de Django en tableaux, graphiques et commandes.</p>
+      <section id="apercu">
+        <div class="panel">
+          <div class="toolbar">
+            <h2>De l’API à l’écran</h2>
+            <select id="scenario" aria-label="Exemple de télémétrie">
+              <option value="normal">Mesure valide</option>
+              <option value="zero">Sol à 0 %</option>
+              <option value="erreur">Sonde saturée</option>
+              <option value="offline">Robot hors ligne</option>
+            </select>
+          </div>
+          <div class="demo">
+            <div class="response"><span>GET /api/telemetrie/</span><pre><code id="json"></code></pre></div>
+            <div class="preview" aria-live="polite">
+              <div><i class="bi bi-droplet-half"></i> Humidité du sol</div>
+              <strong id="percent"></strong>
+              <div class="bar"><div></div></div>
+              <p id="diagnostic"></p>
+              <span id="connection"></span>
+            </div>
+          </div>
+          <div class="caption"><i class="bi bi-info-circle"></i><span id="explain"></span></div>
+        </div>
+        <p>Choisissez un scénario pour voir comment l’interface interprète les champs de la réponse. Cet exemple local utilise des données fictives et une représentation simplifiée de l’écran Mesures.</p>
+      </section>
+      <section id="ecrans">
+        <h2>Les écrans de l’application</h2>
+        <p>L’accueil et la connexion sont publics. Les dix pages de supervision utilisent la session Django. Les données de supervision sont accessibles aux opérateurs et aux administrateurs.</p>
+        <div class="dictionary">
+          <details id="page-index">
+            <summary><i class="bi bi-window"></i>Accueil<small>index.html</small></summary>
+            <p>La photo et le robot accueillent le visiteur. Le bouton du pied de page et le fragment #bienvenue ouvrent la fenêtre de bienvenue.</p>
+            <p><code>landing.js · accueil.js</code></p>
+          </details>
+          <details id="page-connexion">
+            <summary><i class="bi bi-window"></i>Connexion<small>/connexion/</small></summary>
+            <p>Django traite le formulaire de connexion. Le bouton en forme d’œil change la visibilité du mot de passe dans le navigateur.</p>
+            <p><code>backend/templates/connexion.html · connexion.js</code></p>
+          </details>
+          <details id="page-dashboard">
+            <summary><i class="bi bi-window"></i>Tableau de bord<small>dashboard.html</small></summary>
+            <p>La synthèse rassemble les indicateurs et le dernier état du robot. Ici, la valeur de data-page est index, alors que la page publique utilise index.html.</p>
+            <p><code>app.js · telemetrie.js</code></p>
+          </details>
+          <details id="page-parcelles">
+            <summary><i class="bi bi-window"></i>Parcelles<small>parcelles.html</small></summary>
+            <p>Créez des cultures, des parcelles et des zones. Le formulaire de zone associe une parcelle à une culture par leurs identifiants.</p>
+            <p><code>enregistrerParcelle() · enregistrerCulture() · enregistrerZone()</code></p>
+          </details>
+          <details id="page-pilotage">
+            <summary><i class="bi bi-window"></i>Pilotage<small>pilotage.html</small></summary>
+            <p>Après la vérification de la carte, maintenir une direction déclenche des ordres répétés. Le relâchement demande l’arrêt.</p>
+            <p><code>pilotage.js · telemetrie.js</code></p>
+          </details>
+          <details id="page-robot">
+            <summary><i class="bi bi-window"></i>État du robot<small>robot.html</small></summary>
+            <p>Le sélecteur filtre le robot observé. La télémétrie du point d’accès fixe est masquée si le dernier relevé correspond à une autre fiche.</p>
+            <p><code>chargerEtatRobot() · synchroniserRobotESP()</code></p>
+          </details>
+          <details id="page-mesures">
+            <summary><i class="bi bi-window"></i>Mesures<small>mesures.html</small></summary>
+            <p>Le graphique ESP32 présente le pourcentage du sol. Le graphique des mesures de mission utilise la valeur brute des mesures valides. Une température absente donne une série vide.</p>
+            <p><code>chargerMesures() · renderChart()</code></p>
+          </details>
+          <details id="page-missions">
+            <summary><i class="bi bi-window"></i>Missions<small>missions.html</small></summary>
+            <p>Le formulaire associe une date, un robot et une liste ordonnée de zones. Une confirmation indique que la mission est enregistrée. L’envoi à la carte est une action distincte de l’API.</p>
+            <p><code>renderMissionOrder() · enregistrerMission()</code></p>
+          </details>
+          <details id="page-irrigation">
+            <summary><i class="bi bi-window"></i>Irrigation<small>irrigation.html</small></summary>
+            <p>Le compteur des arrosages retient les opérations exécutées. Le tableau distingue les autorisations, les envois et les résultats. Un volume absent reste indiqué comme non communiqué.</p>
+            <p><code>chargerIrrigations() · badgeEtatIrrigation()</code></p>
+          </details>
+          <details id="page-incidents">
+            <summary><i class="bi bi-window"></i>Incidents<small>incidents.html</small></summary>
+            <p>La liste affiche les alertes récentes en premier. Une alerte liée au robot seul peut ne pas avoir de zone associée.</p>
+            <p><code>chargerIncidents() · badgeType()</code></p>
+          </details>
+          <details id="page-historique">
+            <summary><i class="bi bi-window"></i>Historique<small>historique.html</small></summary>
+            <p>Le journal fusionne les mesures, les incidents, les missions, les étapes et les irrigations. Des filtres par type, date et zone accompagnent les archives ESP32.</p>
+            <p><code>chargerHistorique() · telemetrie.js</code></p>
+          </details>
+          <details id="page-rapports">
+            <summary><i class="bi bi-window"></i>Rapports<small>rapports.html</small></summary>
+            <p>La page calcule les taux de réussite et les moyennes à partir des données de supervision. Elle présente les tendances avec des graphiques Plotly.</p>
+            <p><code>app.js · renderChart()</code></p>
+          </details>
+        </div>
+      </section>
+      <section id="fichiers">
+        <h2>Organisation du code</h2>
+        <p>Chaque écran possède son fichier HTML dans <code>frontend/</code>. Les pages de supervision indiquent leur nom avec <code>data-page</code> sur la balise <code>body</code>. Le script partagé s’en sert pour choisir les données et le rendu.</p>
+        <dl class="files">
+          <dt>css/style.css</dt><dd>Définit la palette, les cartes, les tableaux et la navigation commune. Les feuilles <code>amelioration.css</code> et <code>pilotage.css</code> adaptent l’accueil et les commandes.</dd>
+          <dt>js/api.js</dt><dd>Construit les requêtes, distingue les erreurs et transforme les réponses. Par exemple, <code>nomZone()</code> retrouve les noms de la parcelle et de la zone à partir d’un identifiant.</dd>
+          <dt>js/app.js</dt><dd>Crée le menu, écoute les formulaires et remplit les tableaux. <code>escapeHTML()</code> protège les valeurs insérées dans les chaînes HTML. <code>renderChart()</code> gère aussi l’absence de points.</dd>
+          <dt>js/telemetrie.js</dt><dd>Affiche le dernier signal ESP32 et les archives. Le script interrompt les demandes lorsque l’onglet est caché et les reprend au retour.</dd>
+          <dt>js/pilotage.js</dt><dd>Convertit les appuis à la souris, au toucher ou au clavier en commandes envoyées à Django.</dd>
+          <dt>vendor/</dt><dd>Contient Bootstrap, Bootstrap Icons et Plotly. Le navigateur les charge depuis le serveur local.</dd>
+        </dl>
+      </section>
+      <section id="chargement">
+        <h2>Chargement et actualisation</h2>
+        <ol class="steps">
+          <li><strong>Vérifier la session</strong><p><code>demarrer()</code> appelle <code>verifierSession()</code> via <code>GET /api/auth/me/</code>. Le nom du compte apparaît dans la navigation.</p></li>
+          <li><strong>Récupérer les données métier</strong><p>À l’ouverture puis toutes les dix secondes, <code>refreshPage()</code> charge <code>GET /api/supervision/</code>. Si une requête est en cours, le prochain appel attend le cycle suivant. La page Pilotage utilise son propre circuit.</p></li>
+          <li><strong>Afficher la télémétrie</strong><p>Le tableau de bord, le robot et le pilotage demandent <code>/api/telemetrie/?dernier=1</code>. Mesures et Historique chargent jusqu’à 30 relevés par page. Le navigateur relance la lecture deux secondes après la fin de la précédente.</p></li>
+          <li><strong>Conserver le dernier état connu</strong><p>Après six secondes sans nouvelle réception, Django indique que la liaison est hors ligne. L’écran conserve l’heure du dernier relevé. Le JSON V5 inclut aussi des diagnostics que le panneau synthétique ne montre pas.</p></li>
+        </ol>
+      </section>
+      <section id="formulaires">
+        <h2>Enregistrer une mission</h2>
+        <p>Le formulaire de <code>missions.html</code> fournit les zones dans l’ordre choisi. <code>app.js</code> convertit la date locale en date ISO et <code>api.js</code> transforme les identifiants en nombres. Voici un exemple fictif de corps envoyé à <code>POST /api/missions/</code>.</p>
+        <pre><code>{
+  "robot": 2,
+  "date_mission": "2026-12-13T08:00:00.000Z",
+  "zones": [7, 3, 5, 9]
+}</code></pre>
+        <p>Le serveur enregistre la mission et ses étapes ensemble. L’écran affiche la confirmation, puis recharge les données. L’envoi nécessite au moins quatre étapes et passe par <code>POST /api/missions/&lt;id&gt;/envoyer/</code>.</p>
+        <a href="base-de-donnees.html#table-EtapeMission">Voir la table des étapes <i class="bi bi-arrow-right"></i></a>
+      </section>
+      <section id="pilotage">
+        <h2>Pilotage et arrêt</h2>
+        <p>« Vérifier » interroge <code>GET /api/pilotage/</code>. Une fois la liaison établie, le navigateur envoie <code>F</code> pour avancer, <code>B</code> pour reculer et <code>L</code> ou <code>R</code> pour tourner. Il attend la réponse avant de programmer le rappel suivant, 250 ms plus tard.</p>
+        <p>Le relâchement, la perte de focus ou la fermeture de la page déclenchent une demande d’arrêt <code>S</code>. La V5 coupe aussi la conduite quand les ordres expirent après 1,5 seconde. La carte visée est celle du point d’accès <code>192.168.4.1</code>, quel que soit le robot consulté dans la supervision.</p>
+      </section>
+      <section id="erreurs">
+        <h2>Session et erreurs</h2>
+        <p><code>apiFetch()</code> envoie les cookies de la même origine. Pour une écriture, il lit le cookie <code>csrftoken</code> et place sa valeur dans <code>X-CSRFToken</code>.</p>
+        <dl class="files">
+          <dt>401 ou session absente</dt><dd>Le navigateur redirige vers la connexion en conservant la destination dans <code>next</code>.</dd>
+          <dt>403</dt><dd>Le client distingue un refus de permission, une session absente et une erreur CSRF. En cas d’erreur CSRF, recharger la page permet de récupérer le jeton.</dd>
+          <dt>502 sur Pilotage</dt><dd>Django n’a pas obtenu de réponse exploitable de la carte. Vérifier la connexion Wi-Fi du poste serveur et l’état de l’ESP32.</dd>
+          <dt>Serveur inaccessible</dt><dd>Le navigateur signale une erreur réseau. L’application se consulte depuis Django pour disposer de la session et de l’API.</dd>
+        </dl>
+      </section>
+      <footer><a href="backend/index.html" class="backend">Lire le guide Backend <i class="bi bi-arrow-right"></i></a></footer>
+    </main>
+  </div>
+</body>
+</html>

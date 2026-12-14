@@ -65,7 +65,14 @@ class ApiSecurityTests(TestCase):
         self.assertIn("csrftoken", response.cookies)
 
     def test_new_frontend_and_documentation_routes(self):
+        guides = ["/documentation/" + fichier for fichier in (
+            "base-de-donnees.html", "frontend.html", "guides.css", "guides.js"
+        )]
+        for path in guides:
+            self.assertEqual(self.client.get(path).status_code, 302)
         self.client.login(username="operator", password="secret")
+        for path in guides:
+            self.assertEqual(self.client.get(path).status_code, 200)
         for path in ("/index.html", "/dashboard.html", "/parcelles.html", "/robot.html", "/mesures.html", "/missions.html", "/irrigation.html", "/incidents.html", "/historique.html", "/rapports.html", "/documentation/", "/documentation/style.css", "/documentation/script.js", "/images/champ.jpg", "/images/robot.jpg"):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
