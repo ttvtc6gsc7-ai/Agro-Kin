@@ -1,24 +1,26 @@
-# Explication du backend RoboAgri-Kin
+# Documentation RoboAgri Kin
 
-Ouvrir `index.html` dans un navigateur. Aucun serveur, installation ou accès Internet n’est nécessaire. Garder `style.css` et `script.js` dans le même dossier.
+Dans l’application, ouvrir **Documentation** après connexion. Le sommaire donne accès aux trois guides. Les pages de supervision proposent aussi **Comprendre cet écran** en pied de page.
 
-Le guide contient l’architecture, les parcours, les routes, les 12 modèles et tous leurs champs, les limites constatées, les contrôles exécutés et un explorateur du code backend. La recherche filtre les chapitres. Les liens Source ouvrent les fichiers intégrés. Le simulateur illustre la conversion d’humidité sans contacter le serveur. Le bouton Imprimer / PDF permet une copie complète via le navigateur.
+- [Backend](index.html) suit quatre échanges entre Django, la carte ESP32, le navigateur et SQLite. Il inclut les déclarations des modèles et un explorateur des sources.
+- [Base de données](../base-de-donnees.html) explique les relations entre les 13 tables métier et propose un simulateur de la sonde V5.
+- [Frontend](../frontend.html) présente les écrans, la navigation, le chargement des données et les commandes.
 
-## Partage
+Les exemples sont locaux. Le choix d’un scénario ou d’une valeur brute ne contacte jamais la carte. Le bouton **Imprimer** permet d’enregistrer un guide en PDF.
 
-Pour préparer un dépôt de documentation, copier uniquement ce dossier dans un dépôt dédié. `index.html`, `style.css` et `script.js` suffisent au site ; `build.py` permet sa régénération depuis le projet source et n’est pas nécessaire à la consultation. Le dossier ne contient aucune copie de la base ni de secrets réels. Il contient toutefois du code source et des constats sur l’architecture : choisir la visibilité du dépôt selon les règles de l’équipe.
+## Ouverture hors ligne
 
-Un hébergement statique tel que GitHub Pages peut servir ces trois fichiers avec `index.html` à la racine publiée. Aucun dépôt, déploiement ou lien public n’a été créé automatiquement. Pour un partage local, envoyer le dossier complet sous forme d’archive.
+Ouvrir `documentation/backend/index.html` dans le projet. Conserver les chemins relatifs vers les deux autres guides, `documentation/guides.css`, `documentation/guides.js` et `frontend/vendor/` pour les icônes. Le fichier `backend/guides.css` dans ce dossier de documentation importe la feuille commune en lecture locale. Django sert directement la feuille commune à `/documentation/guides.css`.
 
-## Mise à jour
+## Actualisation
 
-Depuis la racine du projet :
+Modifier le texte et les dessins du Backend dans `template.html`. Depuis la racine du projet, lancer avec Python 3.10 ou ultérieur :
 
 ```powershell
-.\backend\venv\Scripts\python.exe '.\documentation\backend\build.py'
+python documentation/backend/build.py
+python documentation/backend/verify.py
 ```
 
-Le générateur lit les sources et les métadonnées de SQLite en lecture seule, masque la clé Django dans l’explorateur et écrit `index.html`. Il ne modifie ni les modèles, ni les migrations, ni les données. Les chapitres explicatifs et le bilan de tests sont éditoriaux : les relire et les actualiser après une évolution du backend. La date du guide est celle de l’analyse initiale, pas une horloge automatique de fraîcheur.
+Le générateur remplace `index.html`. Il lit les sources Python du projet, ses modèles et ses gabarits, sans ouvrir la base SQLite. Après un changement de modèle, actualiser aussi le dictionnaire dans `documentation/base-de-donnees.html`. Le contrôle vérifie les liens internes, les fiches, les ressources statiques et les cibles d’aide des écrans.
 
-
-Le site est également accessible depuis l’application, rubrique Documentation (`/documentation/`), après connexion. La version initiale du dossier « Explication Backend » est conservée à sa place ; cette copie intégrée est la version à maintenir.
+Le guide contient une copie des sources au moment de la génération. La clé Django est masquée. Examiner le contenu avant tout partage externe. Le bilan de novembre dans `verification.html` et le PDF historique n’attestent pas du fonctionnement actuel du robot.

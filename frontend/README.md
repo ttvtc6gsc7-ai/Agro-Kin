@@ -9,7 +9,7 @@ Lancer Django depuis `backend` avec `venv\Scripts\python.exe manage.py runserver
 - `js/api.js` : session, erreurs HTTP, CSRF et adaptation des données réelles.
 - `js/app.js` : navigation, formulaires, tableaux et graphiques.
 - Bibliothèques et images locales : aucun CDN nécessaire.
-- « Documentation » : site explicatif du back-end à `/documentation/`.
+- « Documentation » ouvre les guides Backend, Base de données et Frontend à `/documentation/`. « Comprendre cet écran » mène à la fiche de la page de supervision affichée.
 
 La préparation d’une mission enregistre le robot choisi et ses étapes ordonnées dans une transaction unique, sans envoi automatique au robot. Les seuils, étalonnages et autorisations restent accessibles via l’administration ou les routes métier existantes.
 

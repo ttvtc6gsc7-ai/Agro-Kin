@@ -53,10 +53,13 @@ def emit(el):
     tag=el.tag
     cls=el.get('class','')
     if tag in ('script','style','input','output','button') or cls in ('eyebrow','symbols') or 'simulator' in cls: return
-    if tag=='h2': return
-    if tag in ('h3','summary'):
+    if tag in ('h2', 'select', 'svg'): return
+    if cls=='pipeline':
+        story.append(para('Robot ESP32 → Validation par Django → Enregistrement dans SQLite.'))
+        return
+    if tag in ('h3','summary','dt'):
         story.append(para(inline(el),'Sub')); return
-    if tag=='p':
+    if tag in ('p', 'dd') or cls=='caption':
         value=inline(el)
         if 'bouton' in text(el).lower() and ('PDF' in text(el) or 'Imprimer' in text(el)): return
         if 'documentation fonctionne hors ligne' in text(el):
@@ -107,17 +110,23 @@ def page(canvas,doc):
         canvas.setFont('Arial',8);canvas.setFillColor(GREEN)
         canvas.drawString(50,h-30,'ROBOAGRI-KIN  /  ANALYSE DU BACKEND')
         canvas.setStrokeColor(colors.HexColor('#d4dccd'));canvas.line(50,42,w-50,42)
-        canvas.setFont('Arial',8);canvas.drawString(50,28,'Analyse du code local - 18 novembre 2026')
+        canvas.setFont('Arial',8);canvas.drawString(50,28,'Documentation technique RoboAgri Kin')
         canvas.drawRightString(w-50,28,str(doc.page))
     canvas.restoreState()
 
-story.extend([Spacer(1,95),para('ROBOAGRI-KIN','Sub'),para('Comprendre<br/>le backend','TitleDoc'),para('Architecture, base de données, API et règles métier','Sub'),Spacer(1,22),para('Document de référence pour l’équipe'),para('Analyse de l’implémentation locale du 18 novembre 2026'),Spacer(1,30),para('<b>12 modèles métier · 5 domaines · 3 parcours détaillés</b>'),para('Une explication du fonctionnement réel, des fonctions encore incomplètes et des contrôles effectués, suivie du dictionnaire des données et du code source numéroté.'),Spacer(1,35),para('Périmètre : backend Django RoboAgri-Kin et ses interactions avec le frontend. Aucun essai sur robot physique. Les données de la base ne sont pas reproduites.','Source'),PageBreak(),para('Sommaire','TitleDoc')])
+model_count = len(tree.xpath('//details[starts-with(@id, "model-")]'))
+story.extend([Spacer(1,95),para('ROBOAGRI-KIN','Sub'),para('Comprendre<br/>le backend','TitleDoc'),
+              para('Architecture, base de données, API et règles métier','Sub'),Spacer(1,22),
+              para('Télémétrie, missions, mesures et pilotage de la carte ESP32.'),
+              para(f'{model_count} modèles métier et code source numéroté.'),
+              Spacer(1,35),para('Les données de la base ne sont pas reproduites.','Source'),
+              PageBreak(),para('Sommaire','TitleDoc')])
 toc=TableOfContents()
 toc.levelStyles=[ParagraphStyle(name='TOC',fontName='Arial',fontSize=10,leading=15,spaceBefore=7,textColor=GREEN)]
 story.extend([toc,PageBreak()])
 for i,section in enumerate(tree.xpath('//section[@data-chapter]'),1):
     if i>1:story.extend([CondPageBreak(170),Spacer(1,25)])
-    title=text(section.find('h2'))
+    title=text(section.find('.//h2'))
     story.append(para(f'{i:02d}. {escape(title)}','Chapter'))
     for child in section:emit(child)
 
@@ -126,7 +135,7 @@ doc=Doc(str(target),pagesize=(595.28,841.89),leftMargin=50,rightMargin=50,topMar
 doc.multiBuild(story,onFirstPage=page,onLaterPages=page)
 reader=PdfReader(str(target))
 extracted='\n'.join(p.extract_text() or '' for p in reader.pages)
-assert '33 tests' in extracted
+assert 'ReleveESP32' in extracted
 assert 'django-insecure-' not in extracted
 assert len(reader.pages)>15
 pdf=pdfium.PdfDocument(str(target))

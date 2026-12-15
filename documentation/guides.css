@@ -47,7 +47,7 @@ button { border: 0; background: transparent; }
 .mast-label { color: #d8e6df; padding-left: 24px; border-left: 1px solid #557268; font-size: 15px; }
 .mast .app { margin-left: auto; color: #e4eee9; font-size: 14px; }
 .app:hover { text-decoration: underline; }
-#print { margin-left: auto; padding: 6px 14px; border: 1px solid #69867b; border-radius: 7px; font-size: 14px; }
+#print { margin-left: auto; padding: 8px 14px; border: 1px solid #69867b; border-radius: 7px; font-size: 14px; }
 .app:not([hidden]) + #print { margin-left: 0; }
 #print:hover { background: #285b4a; }
 .mast #menu { display: none; }
@@ -75,7 +75,7 @@ aside {
 .search-box label:focus-within { border-color: var(--green); }
 .search-box input { background: transparent; min-width: 0; flex: 1; outline: none; border: 0; }
 kbd { border: 1px solid var(--line); font-size: 12px; line-height: 18px; width: 18px; text-align: center; border-radius: 4px; }
-#results { margin-top: 8px; padding: 6px; background: white; border: 1px solid var(--line); border-radius: 8px; max-height: 40vh; overflow: auto; }
+#results { margin-top: 8px; padding: 10px; background: white; border: 1px solid var(--line); border-radius: 8px; max-height: 40vh; overflow: auto; }
 aside h2 { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1.3px; margin: 32px 12px 12px; }
 aside a {
   display: flex;
@@ -97,7 +97,7 @@ aside [aria-current="page"] { color: #165f43; background: #deeee4; font-weight: 
 main { width: min(100%, 1070px); margin: 0 auto; padding: 54px clamp(34px, 5vw, 84px) 80px; min-width: 0; overflow-wrap: anywhere; }
 main:focus { outline: none; }
 h1, h2, h3, strong, dt, summary { color: var(--ink); }
-h1 { font-size: clamp(38px, 4vw, 56px); letter-spacing: -.05em; line-height: 1.1; font-weight: 720; }
+h1 { font-size: clamp(38px, 4vw, 56px); letter-spacing: -.04em; line-height: 1.1; font-weight: 720; }
 .lead { font-size: clamp(17px, 1.35vw, 20px); margin: 15px 0 32px; max-width: 700px; line-height: 1.55; color: var(--muted); }
 section + section { padding-top: 32px; margin-top: 38px; border-top: 1px solid var(--line); }
 h2 { font-size: 28px; letter-spacing: -.8px; line-height: 1.25; }
@@ -112,10 +112,10 @@ pre code { background: none; color: inherit; font-size: inherit; padding: 0; }
 .toolbar, .caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; }
 .toolbar { border-bottom: 1px solid var(--line); }
 .toolbar h2 { font-size: 19px; letter-spacing: -.4px; }
-select, .experiment input { background: white; color: var(--ink); border: 1px solid #c6d7cf; padding: 7px 10px; font-size: 14px; border-radius: 7px; }
+select, .experiment input { background: white; color: var(--ink); border: 1px solid #c6d7cf; padding: 9px 12px; font-size: 14px; border-radius: 7px; }
 .caption { justify-content: flex-start; color: var(--muted); font-size: 13.5px; line-height: 1.5; border-top: 1px solid var(--line); }
 .caption i { font-size: 16px; color: var(--green); }
-.map, .demo {
+.map, .demo, .pipeline {
   background-color: #f4f9f6;
   background-image: radial-gradient(#d3e0d8 .85px, transparent .95px);
   background-size: 16px 16px;
@@ -153,7 +153,9 @@ select, .experiment input { background: white; color: var(--ink); border: 1px so
 .lines::before { top: 0; border-top: 2px solid; border-top-right-radius: 12px; }
 .lines::after { bottom: 0; border-bottom: 2px solid; border-bottom-right-radius: 12px; }
 .reverse { transform: scaleX(-1); }
-.dictionary { margin-top: 22px; border: 1px solid var(--line); border-radius: 11px; }
+.dictionary { margin-top: 22px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.dictionary summary { border-radius: 7px; }
+.dictionary details[open] { padding-bottom: 8px; }
 details + details { border-top: 1px solid var(--line); }
 summary { display: flex; gap: 12px; align-items: center; padding: 15px 20px; list-style: none; cursor: pointer; font-weight: 600; font-size: 15px; }
 summary small { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -165,7 +167,7 @@ details[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
 details p { padding: 0 20px; }
 .scroll { overflow-x: auto; margin: 12px 20px 24px; }
 table { border-collapse: collapse; width: 100%; text-align: left; font-size: 14px; }
-caption { text-align: left; color: var(--green); padding: 6px 8px; background: #edf6ef; }
+caption { text-align: left; color: var(--green); padding: 10px 12px; background: #edf6ef; }
 th, td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; overflow-wrap: normal; }
 th { font-weight: 600; }
 .steps { padding-left: 22px; margin-top: 23px; }
@@ -187,7 +189,7 @@ output { grid-column: 1/-1; font-weight: 600; color: var(--green); }
 .bar { height: 7px; border-radius: 4px; background: #e4efe9; }
 .bar div { height: 100%; background: #309369; border-radius: inherit; }
 .preview p { font-size: 14px; }
-#connection { background: var(--mint); color: var(--green); padding: 4px 9px; border-radius: 6px; font-size: 13px; }
+#connection { display: inline-block; background: var(--mint); color: var(--green); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
 #connection.offline { background: #fbebdd; color: #8b4411; }
 footer { display: flex; justify-content: flex-end; padding-top: 28px; margin-top: 44px; border-top: 1px solid var(--line); }
 footer a { text-decoration: none; font-weight: 600; }
@@ -241,7 +243,8 @@ footer a { text-decoration: none; font-weight: 600; }
   .preview { padding: 16px; }
   .preview strong { font-size: 36px; }
   .response { padding: 14px; font-size: 12px; }
-  summary { padding: 13px 12px; gap: 8px; font-size: 14px; }
+  .dictionary { padding: 8px; }
+  summary { padding: 13px 10px; gap: 8px; font-size: 14px; }
   summary small { font-size: 12px; }
   details p { padding: 0 12px; }
   .scroll { margin: 10px 12px 16px; }
@@ -250,7 +253,7 @@ footer a { text-decoration: none; font-weight: 600; }
 }
 @media (max-width: 440px) {
   .entity:not(.central) strong i, summary i, .dictionary summary small { display: none; }
-  .entity strong, .field { font-size: 12px; padding: 0 6px; }
+  .entity strong, .field { font-size: 12px; padding: 0 9px; }
   .field small { display: none; }
   .experiment { grid-template-columns: 1fr; }
 }

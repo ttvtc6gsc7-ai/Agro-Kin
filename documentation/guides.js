@@ -1,12 +1,13 @@
 const localFile = location.protocol === "file:";
 const icons = document.createElement("link");
 icons.rel = "stylesheet";
-icons.href = (localFile ? "../frontend/" : "/") + "vendor/bootstrap-icons.css";
+icons.href = localFile ? new URL("../frontend/vendor/bootstrap-icons.css", document.currentScript.src) : "/vendor/bootstrap-icons.css";
 document.head.append(icons);
 
 const $ = id => document.getElementById(id);
 if (localFile) document.querySelector(".app").hidden = true;
-else document.querySelectorAll(".backend").forEach(link => link.href = "./");
+else document.querySelectorAll(".backend").forEach(link => link.href = "./" + link.hash);
+document.querySelectorAll("i.bi").forEach(icon => icon.setAttribute("aria-hidden", "true"));
 
 const sections = [...document.querySelectorAll("main section")];
 const nav = $("chapitres");
@@ -32,8 +33,9 @@ updateChapter();
 
 function reveal() {
   const target = $(location.hash.slice(1));
-  if (target?.tagName === "DETAILS") {
-    target.open = true;
+  const detail = target?.closest("details");
+  if (detail) {
+    detail.open = true;
     target.scrollIntoView({ block: "start" });
   }
 }
@@ -78,11 +80,13 @@ document.addEventListener("keydown", event => {
 
 const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const entries = [...document.querySelectorAll("main section, main details")].map(el => {
-  const label = el.querySelector("h2, summary").firstChild;
-  const title = el.matches("details") ? label.nextSibling.textContent : label.textContent;
-  const copy = el.cloneNode(true);
-  copy.querySelectorAll("details").forEach(detail => detail.remove());
-  return { el, title, text: normalize(copy.textContent) };
+  const label = el.querySelector("h2, summary").cloneNode(true);
+  label.querySelectorAll("i, small").forEach(item => item.remove());
+  const title = label.textContent.trim();
+  // Les fiches ont leur propre résultat, y compris les fichiers du backend.
+  const text = [...el.children].filter(child => !child.matches(".dictionary, details"))
+    .map(child => child.textContent).join(" ");
+  return { el, title, text: normalize(text) };
 });
 search.oninput = () => {
   const query = normalize(search.value.trim());

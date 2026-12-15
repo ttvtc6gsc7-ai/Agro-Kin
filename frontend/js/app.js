@@ -114,7 +114,8 @@ document.body.insertAdjacentHTML("afterbegin", `<nav class="sidebar" id="sidebar
 <span id="sessionUser" class="sidebar-note"></span><button class="btn btn-outline-light mt-2" id="logoutButton" type="button">Se déconnecter</button></nav>`);
 const main = document.querySelector("main");
 main.insertAdjacentHTML("afterbegin", `<div class="topbar-mobile"><button class="btn btn-outline-secondary" id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list" aria-hidden="true"></i></button><strong>RoboAgri-Kin</strong></div>`);
-document.body.insertAdjacentHTML("beforeend", `<footer class="app-footer" id="appFooter"><span>Les mesures et états du robot sont affichés en lecture seule.</span><span id="lastUpdate">Dernière mise à jour : en attente</span></footer>`);
+const guidePage = page === "index" ? "dashboard" : page;
+document.body.insertAdjacentHTML("beforeend", `<footer class="app-footer" id="appFooter"><span>Les mesures et états du robot sont affichés en lecture seule.</span><a href="/documentation/frontend.html#page-${guidePage}"><i class="bi bi-book" aria-hidden="true"></i> Comprendre cet écran</a><span id="lastUpdate">Dernière mise à jour : en attente</span></footer>`);
 $("menuToggle")?.addEventListener("click", event => {
   const expanded = $("sidebar").classList.toggle("open");
   event.currentTarget.setAttribute("aria-expanded", String(expanded));

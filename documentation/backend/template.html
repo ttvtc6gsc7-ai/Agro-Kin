@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backend · Documentation RoboAgri Kin</title>
+  <meta name="description" content="Suivre la télémétrie de l’ESP32, les missions et les commandes de RoboAgri Kin dans Django.">
+  <link rel="stylesheet" href="guides.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="mast">
+    <button id="menu" aria-label="Ouvrir le sommaire" aria-controls="sommaire" aria-expanded="false"><i class="bi bi-list"></i></button>
+    <a class="brand" href="#contenu"><i class="bi bi-flower1"></i>RoboAgri Kin</a>
+    <span class="mast-label">Documentation</span>
+    <a class="app" href="/dashboard.html">Retour à l’application <i class="bi bi-arrow-up-right"></i></a>
+    <button id="print" aria-label="Imprimer le guide" title="Imprimer ou enregistrer en PDF"><i class="bi bi-printer"></i><span>Imprimer</span></button>
+  </header>
+  <div class="layout">
+    <aside id="sommaire" aria-label="Navigation du guide">
+      <div class="search-box">
+        <label><i class="bi bi-search"></i><input id="search" type="search" placeholder="Rechercher…" aria-label="Rechercher dans ce guide" autocomplete="off"><kbd>/</kbd></label>
+        <div id="results" hidden></div>
+      </div>
+      <nav aria-label="Guides du projet">
+        <h2>Guides du projet</h2>
+        <a href="#contenu" aria-current="page"><i class="bi bi-hdd-stack"></i>Backend</a>
+        <a href="base-de-donnees.html"><i class="bi bi-database"></i>Base de données</a>
+        <a href="frontend.html"><i class="bi bi-window-sidebar"></i>Frontend</a>
+      </nav>
+      <nav aria-label="Sur cette page" id="chapitres"><h2>Sur cette page</h2></nav>
+      <a class="back-top" href="#contenu"><i class="bi bi-arrow-up"></i> Haut de page</a>
+    </aside>
+    <div class="shade" hidden></div>
+    <main id="contenu" tabindex="-1">
+      <h1>Backend</h1>
+      <p class="lead">Comment Django reçoit les données du robot, les enregistre dans SQLite et transmet les commandes de l’application à l’ESP32.</p>
+      <div id="chapters">
+      <section id="architecture" data-chapter>
+        <div class="panel">
+          <div class="toolbar">
+            <h2>Le trajet des données</h2>
+            <select id="flow" aria-label="Choisir un échange">
+              <option value="status">Télémétrie du robot</option>
+              <option value="mission">Envoi d’une mission</option>
+              <option value="measure">Mesure d’une zone</option>
+              <option value="drive">Pilotage manuel</option>
+            </select>
+          </div>
+          <div class="pipeline" id="pipeline">
+            <div id="rover">
+              <svg viewBox="0 0 160 116" aria-hidden="true">
+                <path fill="#d5e8db" stroke="none" d="M10 98q65-14 140 0-65 17-140 0"/>
+                <path d="M22 96V78m0 8q-13 0-13-13 13 0 13 13Zm0-6q0-13 13-13 0 13-13 13Z" fill="#9cca68"/>
+                <rect x="36" y="67" width="25" height="33" rx="8" fill="#276250"/>
+                <rect x="109" y="67" width="25" height="33" rx="8" fill="#276250"/>
+                <path d="M37 78h7m-7 9h7m89-9h-7m7 9h-7" stroke="#acd5be"/>
+                <path d="M85 37V26m-9-5q9-8 18 0M69 14q16-14 32 0"/>
+                <circle cx="85" cy="27" r="2.7" fill="#184939"/>
+                <rect x="45" y="36" width="80" height="50" rx="15" fill="#fff"/>
+                <path d="M46 70h78v4q0 11-14 11H60q-14 0-14-11Z" fill="#aad280"/>
+                <rect x="58" y="45" width="54" height="25" rx="10" fill="#174839"/>
+                <path d="M74 55v5m22-5v5" stroke="#d6f3a3" stroke-width="5"/>
+                <path d="M78 78h14"/>
+              </svg>
+              <strong>Robot ESP32</strong><span>Lecture de la sonde</span>
+            </div>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <div id="server">
+              <svg viewBox="0 0 160 116" aria-hidden="true">
+                <ellipse cx="80" cy="98" rx="62" ry="7" stroke="none" fill="#d5e8db"/>
+                <path fill="#bcdbcb" d="M29 39 47 18h67l17 21v44L116 96H42L29 83Z"/>
+                <rect x="29" y="37" width="102" height="59" rx="9" fill="#184939"/>
+                <rect x="37" y="45" width="86" height="18" rx="4" fill="white"/>
+                <rect x="37" y="70" width="86" height="18" rx="4" fill="white"/>
+                <path d="M49 54h29M49 79h29M53 28h49" />
+                <g fill="#95cc66"><circle cx="110" cy="54" r="4"/><circle cx="110" cy="79" r="4"/></g>
+              </svg>
+              <strong>Serveur Django</strong><span>Validation du relevé</span>
+            </div>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            <div id="storage">
+              <svg viewBox="0 0 160 116" aria-hidden="true">
+                <ellipse cx="80" cy="98" rx="57" ry="7" stroke="none" fill="#d5e8db"/>
+                <path d="M39 30v54a41 14 0 0 0 82 0V30" fill="#e2f1ff"/>
+                <path d="M39 47a41 14 0 0 0 82 0v19a41 14 0 0 1-82 0Z" fill="#a6cfdf"/>
+                <ellipse cx="80" cy="30" rx="41" ry="14" fill="white"/>
+                <path d="M52 47v1m0 17v1m0 17v1" stroke-width="4"/>
+              </svg>
+              <strong>Base SQLite</strong><span>ReleveESP32</span>
+            </div>
+            <div id="screen" hidden>
+              <svg viewBox="0 0 160 116" aria-hidden="true">
+                <ellipse cx="80" cy="98" rx="57" ry="7" stroke="none" fill="#d5e8db"/>
+                <path d="M70 78h20l4 18H66Z" fill="#bcdbcb"/>
+                <rect x="26" y="16" width="108" height="68" rx="7" fill="white"/>
+                <path d="M27 31h106M56 96h48M36 24h2m6 0h2m6 0h2"/>
+                <path d="m41 65 18-13 19 7 19-17 20 7v22H41Z" fill="#d6efa8"/>
+              </svg>
+              <strong>Application</strong><span>Choix des zones</span>
+            </div>
+          </div>
+          <div class="caption"><i class="bi bi-info-circle"></i><span id="flowNote" aria-live="polite">Django interroge la carte toutes les deux secondes et conserve au plus un relevé par période.</span></div>
+        </div>
+        <p id="lecture">Choisissez un échange pour suivre le sens des données. Le schéma illustre le fonctionnement du serveur sans envoyer de commande au robot.</p>
+      </section>
+      <section id="telemetrie" data-chapter>
+        <h2>Du capteur au tableau de bord</h2>
+        <ol class="steps">
+          <li><strong>Interroger la carte</strong><p>Le collecteur appelle <code>GET /status</code> sur <code>192.168.4.1</code> toutes les deux secondes, même si le navigateur est fermé. Le poste qui héberge Django doit être relié au réseau Wi-Fi de l’ESP32.</p></li>
+          <li id="relations"><strong>Enregistrer un état horodaté</strong><p>Django vérifie le format de la réponse et retrouve le robot par son adresse IP. La clé <code>periode</code> évite les doublons dans <a href="base-de-donnees.html#table-ReleveESP32">ReleveESP32</a>. Un nouvel obstacle peut aussi créer un incident.</p></li>
+          <li id="frontend"><strong>Afficher le relevé</strong><p>Le tableau de bord demande <code>GET /api/telemetrie/?dernier=1</code>. Après six secondes sans nouveau relevé, <code>en_ligne</code> passe à <code>false</code>. La dernière valeur reste disponible avec son heure de réception.</p></li>
+        </ol>
+        <p>Les écrans Mesures et Historique chargent jusqu’à 30 relevés par requête. Le champ <code>avant</code> indique la période à utiliser pour lire la page précédente.</p>
+        <a href="frontend.html#apercu">Comparer les états de la sonde <i class="bi bi-arrow-right"></i></a>
+      </section>
+      <section id="missions" data-chapter>
+        <h2>Préparer et envoyer une mission</h2>
+        <p>L’opérateur choisit un robot, une date et des zones dans l’ordre du parcours. <code>POST /api/missions/</code> enregistre le plan et ses étapes dans une même transaction. <a href="frontend.html#formulaires">Voir un exemple de formulaire</a>.</p>
+        <p>L’envoi est une action distincte. Django vérifie que la mission est planifiée, qu’elle comporte au moins quatre étapes et que le robot connecté n’a aucune autre mission active ou en attente de confirmation.</p>
+        <h3>Ce que la carte confirme</h3>
+        <p>La V4 confirme l’identifiant de mission. Pour la V5, Django envoie aussi l’étape, la parcelle, la zone, la culture et le seuil via <code>POST /mission</code>. Par exemple, un minimum de 35 % devient <code>seuil_x100=3500</code>. La valeur <code>-1</code> indique l’absence de seuil actif.</p>
+        <p>Une réponse conforme fait passer la mission en cours. Après un redémarrage, le serveur peut renvoyer le contexte à la V5 à l’arrêt. <strong>L’opérateur vérifie la position physique du robot</strong> avant chaque mesure.</p>
+        <a href="#src-api-missions_esp32-py">Consulter les échanges de mission <i class="bi bi-arrow-down"></i></a>
+      </section>
+      <section id="mesures" data-chapter>
+        <h2>Valider une mesure</h2>
+        <p>Le relevé périodique décrit l’état du robot. Une <a href="base-de-donnees.html#table-Mesure">mesure de mission</a> documente une zone précise. L’opérateur demande cette mesure à l’arrêt avec <code>POST /api/etapes/&lt;id&gt;/relever/</code>. Django vérifie l’ordre des étapes, confirme le contexte et appelle <code>POST /mesure</code> sur l’ESP32.</p>
+        <p>Une mesure valide termine l’étape. Une nouvelle demande pour cette étape renvoie la mesure déjà validée. Si la sonde signale une lecture invalide, le serveur conserve la tentative, crée un incident et laisse l’étape ouverte.</p>
+        <h3>Comment interpréter 0 % en V5</h3>
+        <p>Une valeur brute de 3 000 correspond à la borne sèche. Un signal saturé à 4 095 laisse le pourcentage indisponible. <a href="base-de-donnees.html#simulation">Tester la conversion de la V5</a>.</p>
+        <details id="ancien-calcul">
+          <summary><i class="bi bi-calculator"></i>Simuler la conversion de l’API robot historique</summary>
+          <p>Pour <code>/api/robot/mesures/</code>, le serveur utilise la plage croissante du modèle Etalonnage. Cette formule s’applique uniquement à ce circuit.</p>
+          <div class="experiment simulator">
+            <label>Minimum brut<input id="sim-min" type="number" value="0" step="any"></label>
+            <label>Maximum brut<input id="sim-max" type="number" value="4095" step="any"></label>
+            <label>Valeur brute<input id="sim-value" type="number" value="1200" step="any"></label>
+            <label>Seuil minimal (%)<input id="sim-threshold" type="number" value="35" min="0" max="100" step="any"></label>
+            <output id="sim-result" for="sim-min sim-max sim-value sim-threshold" aria-live="polite"></output>
+          </div>
+        </details>
+      </section>
+      <section id="irrigation" data-chapter>
+        <h2>Décider de l’arrosage</h2>
+        <p>Quand une mesure valide descend sous le minimum actif de la zone, Django prépare une recommandation. Son autorisation crée une opération d’irrigation. L’envoi rend ensuite cette commande disponible au robot via l’API historique.</p>
+        <p><strong>Pour la V4 et la V5, Django refuse l’envoi avec le code 409 car aucune sortie de pompe n’est configurée.</strong> Seul un retour d’exécution permet de confirmer un arrosage. Le volume réel et la durée dépendent du résultat déclaré.</p>
+      </section>
+      <section id="pilotage" data-chapter>
+        <h2>Pilotage et arrêt</h2>
+        <p>« Vérifier » demande un état frais à la carte. Quand l’opérateur maintient une direction, le navigateur répète sa demande 250 ms après chaque réponse. Django valide le code de mouvement, puis le relaie à l’ESP32 via <code>/cmd?move=…</code>.</p>
+        <p>Le relâchement envoie <code>S</code> pour arrêter le robot. La V5 coupe aussi le déplacement quand la commande expire après 1,5 seconde. Le pilotage vise l’adresse fixe de l’ESP32 indépendamment de la fiche consultée.</p>
+        <a href="frontend.html#pilotage">Voir les commandes de l’interface <i class="bi bi-arrow-right"></i></a>
+      </section>
+      <section id="auth" data-chapter>
+        <h2>Accès et rôles</h2>
+        <p>La session Django donne accès à la documentation. L’interface consulte <code>GET /api/auth/me/</code> pour identifier l’utilisateur. Les requêtes qui modifient des données utilisent le jeton CSRF de la session.</p>
+        <dl class="files">
+          <dt>Compte connecté</dt><dd>Peut consulter les parcelles, les zones, les missions et les incidents.</dd>
+          <dt>Opérateur et administrateur</dt><dd>Peuvent consulter la supervision et la télémétrie, piloter, préparer des missions, relever des mesures et autoriser une irrigation.</dd>
+          <dt>Administrateur</dt><dd>Peut aussi gérer le registre des robots et consulter la liste des comptes. Les superutilisateurs ont les mêmes accès à ces routes.</dd>
+          <dt>Client robot historique</dt><dd>Les routes <code>/api/robot/</code> vérifient les en-têtes <code>X-Robot-Id</code> et <code>X-Robot-Token</code>. Avec la V5, c’est Django qui interroge le point d’accès de la carte.</dd>
+        </dl>
+      </section>
+      <section id="api" data-chapter>
+        <h2>Référence de l’API</h2>
+        <p>Les chemins ci-dessous commencent par <code>/api/</code>. Remplacez <code>{id}</code> par l’identifiant de l’objet concerné.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Chemin</th><th>Méthode</th><th>Usage</th></tr></thead>
+          <tbody>
+            <tr><td>telemetrie/</td><td>GET</td><td>Dernier état ou historique paginé.</td></tr>
+            <tr><td>supervision/</td><td>GET</td><td>Parcelles, zones, cultures, robots, missions, mesures, incidents et irrigations.</td></tr>
+            <tr><td>pilotage/</td><td>GET, POST</td><td>Vérification de la liaison ou commande de déplacement.</td></tr>
+            <tr><td>missions/{id}/envoyer/</td><td>POST</td><td>Envoi et demande de confirmation.</td></tr>
+            <tr><td>etapes/{id}/relever/</td><td>POST</td><td>Mesure sur place à l’arrêt.</td></tr>
+            <tr><td>recommandations/{id}/autoriser/</td><td>POST</td><td>Création d’une opération d’irrigation.</td></tr>
+            <tr><td>irrigations/{id}/envoyer/</td><td>POST</td><td>Mise à disposition sur un robot compatible.</td></tr>
+            <tr><td>tableau-de-bord/</td><td>GET</td><td>Missions par statut, incidents ouverts et irrigations non confirmées.</td></tr>
+            <tr><td>rapports/</td><td>GET</td><td>Route de synthèse distincte de l’écran Rapports qui utilise la supervision.</td></tr>
+            <tr><td>auth/me/ et utilisateurs/</td><td>GET</td><td>Compte courant et liste réservée à l’administration.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Ressources et opérations</h3>
+        <p>Les collections <code>cultures/</code>, <code>parcelles/</code>, <code>zones/</code>, <code>seuils/</code>, <code>robots/</code>, <code>missions/</code>, <code>etapes/</code> et <code>etalonnages/</code> acceptent GET et POST selon le rôle. Une adresse terminée par <code>{id}/</code> permet de consulter, remplacer, modifier ou supprimer un élément avec GET, PUT, PATCH ou DELETE.</p>
+        <p>Les listes et fiches <code>incidents/</code>, <code>recommandations/</code> et <code>irrigations/</code> sont consultables en lecture seule. Les actions autorisées ont leurs propres chemins.</p>
+        <details id="api-robot">
+          <summary><i class="bi bi-robot"></i>Routes du client robot historique</summary>
+          <p>Le robot consulte <code>GET robot/missions/</code> et <code>GET robot/missions/{id}/etapes/</code>, confirme via <code>POST robot/missions/{id}/accuse/</code> et envoie ses lectures à <code>POST robot/mesures/</code>.</p>
+          <p>Il lit les commandes avec <code>GET robot/irrigations/</code> et renvoie le résultat à <code>POST robot/irrigations/{id}/resultat/</code>.</p>
+        </details>
+        <p><a href="#src-api-urls-py">Voir les routes</a> · <a href="#src-api-serializers-py">Vérifier les champs acceptés</a></p>
+      </section>
+      <section id="limites" data-chapter>
+        <h2>Diagnostic de la liaison</h2>
+        <dl class="files">
+          <dt>Le robot apparaît hors ligne</dt><dd>Vérifiez le Wi-Fi du serveur, l’heure du dernier relevé et la présence du collecteur. Une réponse indiquant seulement la connexion ne suffit pas à enregistrer les capteurs.</dd>
+          <dt>400 ou 403</dt><dd>Pour 400, lisez le détail renvoyé et vérifiez les données ou l’ordre des étapes. Pour 403, contrôlez la session, le rôle et le jeton CSRF.</dd>
+          <dt>409 au pilotage</dt><dd>Vérifiez le motif du refus. En cas d’arrêt de sécurité, vérifiez le robot avant de le réarmer avec la commande d’arrêt. Le mode automatique temporisé exige la V4 ou la V5.</dd>
+          <dt>502 lors d’une commande</dt><dd>Django n’a pas obtenu la confirmation attendue. Vérifiez la liaison et l’état réel de la carte avant de renouveler la demande.</dd>
+        </dl>
+      </section>
+      <section id="exploitation" data-chapter>
+        <h2>Démarrage et contrôles</h2>
+        <p>Depuis le dossier <code>backend</code>, avec l’environnement Python du projet actif et les migrations appliquées, démarrez le serveur local.</p>
+        <pre><code>python manage.py runserver 127.0.0.1:8000</code></pre>
+        <p>La commande <code>runserver</code> du projet lance déjà le collecteur. Avec un autre serveur, démarrez séparément une seule instance de <code>python manage.py collecter_esp32</code>.</p>
+        <h3 id="controles">Vérifier l’installation</h3>
+        <pre><code>python manage.py check
+python manage.py test --noinput</code></pre>
+        <p>Les tests utilisent une base distincte. Pour vérifier la liaison physique, ouvrez État du robot et vérifiez que l’heure du relevé progresse. Les exemples de ce guide fonctionnent hors ligne.</p>
+      </section>
+      <section id="dictionnaire" data-chapter>
+        <h2>Modèles Django</h2>
+        <p>Les {{count}} modèles métier sont répartis entre cinq domaines. Chaque fiche présente les déclarations Python et mène à la description des champs dans le guide <a href="base-de-donnees.html#tables">Base de données</a>.</p>
+        <div class="dictionary">{{models}}</div>
+      </section>
+      <section id="sources" data-chapter>
+        <h2>Explorateur du code</h2>
+        <p>Ouvrez un fichier puis choisissez une fonction pour rejoindre sa ligne. Le guide intègre une copie du code à la date de génération. Commencez par <a href="#src-api-telemetrie-py">la collecte</a>, <a href="#src-api-views-py">les vues</a> ou <a href="#src-api-pilotage-py">le pilotage</a>.</p>
+        <div class="dictionary">{{sources}}</div>
+      </section>
+      <section id="glossaire" data-chapter>
+        <h2>Glossaire</h2>
+        <dl class="files">
+          <dt>API</dt><dd>Ensemble de routes qui permettent à deux programmes d’échanger des données.</dd>
+          <dt>Télémétrie</dt><dd>Suite de relevés horodatés qui décrivent les capteurs et l’état du robot.</dd>
+          <dt>Transaction</dt><dd>Groupe d’écritures que la base valide ensemble ou annule en cas d’échec.</dd>
+          <dt>Accusé de réception</dt><dd>Réponse de la carte qui confirme les identifiants reçus. La position réelle doit encore être vérifiée sur le terrain.</dd>
+        </dl>
+      </section>
+      </div>
+      <footer><a href="base-de-donnees.html">Lire le guide Base de données <i class="bi bi-arrow-right"></i></a></footer>
+    </main>
+  </div>
+</body>
+</html>

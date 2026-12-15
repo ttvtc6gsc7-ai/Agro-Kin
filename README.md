@@ -34,8 +34,8 @@ Les robots utilisent `X-Robot-Id` et `X-Robot-Token` sur les routes `/api/robot/
 
 ## Documentation et sauvegarde
 
-- Menu « Documentation » : site explicatif du back-end à `/documentation/`, après connexion.
-- Sources du site : `documentation/backend/`. Régénération depuis la racine : `backend\venv\Scripts\python.exe documentation/backend/build.py`.
+- Après connexion, le menu « Documentation » ouvre les guides [Backend](documentation/backend/index.html), [Base de données](documentation/base-de-donnees.html) et [Frontend](documentation/frontend.html) à `/documentation/`.
+- Les guides partagent `documentation/guides.css` et `documentation/guides.js`. Pour actualiser le code intégré, voir les [instructions de génération](documentation/backend/README.md).
 - Description de l’interface : `frontend/README.md`.
 - Ancien front-end : `documentation/archives/frontend-avant-integration.zip`.
 - Guides de la maquette fournie : `documentation/frontend/` (documents historiques).

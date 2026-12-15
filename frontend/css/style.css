@@ -93,6 +93,10 @@ main { margin-left: 264px; padding: 2rem 2.5rem 3rem; min-height: calc(100vh - 5
   border-top: 1px solid var(--bord);
 }
 
+.app-footer a { color: var(--vf2); font-weight: 600; text-underline-offset: 3px; }
+.app-footer a:hover { color: var(--vf); }
+.app-footer a i { margin-right: .3rem; }
+
 /* Composants communs : titres, cartes, états, tableaux, formulaires et graphiques. */
 .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.25rem; margin-bottom: 1.4rem; }
 .page-heading h1 { margin: 0; color: var(--vf); font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 650; letter-spacing: -.045em; }

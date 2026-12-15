@@ -291,7 +291,7 @@
           <li><strong>Recevoir le signal du robot</strong><p>Toutes les deux secondes, Django interroge <code>GET /status</code> sur la carte. Il vérifie le format, associe le robot à son adresse IP et enregistre au plus un <code>ReleveESP32</code> par période. Le navigateur peut être fermé.</p></li>
           <li><strong>Identifier la zone prévue</strong><p>La V5 reçoit les identifiants de mission, d’étape, de zone, de parcelle et de culture, avec le seuil de la zone. Quand ils concordent, le serveur ajoute les noms au relevé JSON. L’opérateur vérifie la position sur le terrain.</p></li>
           <li><strong>Valider une mesure de mission</strong><p>À l’arrêt, <code>POST /api/etapes/&lt;id&gt;/relever/</code> demande une lecture de la sonde. Django compare le contexte et conserve une <code>Mesure</code> reliée à l’étape. Une lecture invalide crée un incident et laisse l’étape ouverte pour un nouvel essai.</p></li>
-          <li><strong>Décider de l’arrosage</strong><p>Sous le seuil minimal actif, une mesure valide génère une recommandation. L’autorisation crée une opération distincte. La V5 actuelle ne commande aucune pompe. Le statut <code>executee</code> nécessite une confirmation de résultat.</p></li>
+          <li><strong>Décider de l’arrosage</strong><p>Sous le seuil minimal actif, une mesure valide génère une recommandation. L’autorisation crée une opération distincte. <a class="backend" href="backend/index.html#irrigation">Django refuse l’envoi sur les cartes V4 et V5</a> sans sortie de pompe configurée. Le statut <code>executee</code> nécessite une confirmation de résultat.</p></li>
         </ol>
       </section>
       <section id="simulation">

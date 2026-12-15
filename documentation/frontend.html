@@ -107,7 +107,7 @@
           </details>
           <details id="page-irrigation">
             <summary><i class="bi bi-window"></i>Irrigation<small>irrigation.html</small></summary>
-            <p>Le compteur des arrosages retient les opérations exécutées. Le tableau distingue les autorisations, les envois et les résultats. Un volume absent reste indiqué comme non communiqué.</p>
+            <p>Le compteur des arrosages retient les opérations exécutées. Le tableau distingue les autorisations, les envois et les résultats. Un volume absent reste indiqué comme non communiqué. Pour la V4 et la V5, <a class="backend" href="backend/index.html#irrigation">Django refuse l’envoi à la pompe</a> avec le code 409.</p>
             <p><code>chargerIrrigations() · badgeEtatIrrigation()</code></p>
           </details>
           <details id="page-incidents">
@@ -141,6 +141,7 @@
       </section>
       <section id="chargement">
         <h2>Chargement et actualisation</h2>
+        <p>Le lien « Comprendre cet écran » au bas des pages de supervision ouvre la fiche de l’écran affiché. Pour suivre une valeur avant son affichage, consultez <a class="backend" href="backend/index.html#telemetrie">la collecte côté serveur</a>.</p>
         <ol class="steps">
           <li><strong>Vérifier la session</strong><p><code>demarrer()</code> appelle <code>verifierSession()</code> via <code>GET /api/auth/me/</code>. Le nom du compte apparaît dans la navigation.</p></li>
           <li><strong>Récupérer les données métier</strong><p>À l’ouverture puis toutes les dix secondes, <code>refreshPage()</code> charge <code>GET /api/supervision/</code>. Si une requête est en cours, le prochain appel attend le cycle suivant. La page Pilotage utilise son propre circuit.</p></li>

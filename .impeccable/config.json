@@ -44,6 +44,33 @@
         ],
         "createdAt": "2026-11-24T20:04:40.213Z",
         "reason": "Revue Codex : le fond du pilotage est uni. Les dégradés de la feuille commune ciblent exclusivement .landing-page, absente de cette page."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "documentation/guides.css"
+        ],
+        "createdAt": "2026-12-15T22:44:51.963Z",
+        "reason": "Codex : les deux pseudo-éléments .lines du schéma mobile relient les tables par un trait continu de 2 px, sans encadrer de texte ni de carte."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "documentation/backend/index.html"
+        ],
+        "createdAt": "2026-12-15T22:50:48.364Z",
+        "reason": "Codex : la feuille commune importée en local échappe à la détection statique. Le navigateur mesure un titre de 51,2 px, des sections de 28 px et du texte de 16 px à 1 280 px."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "documentation/backend/template.html"
+        ],
+        "createdAt": "2026-12-15T22:52:13.810Z",
+        "reason": "Codex : gabarit de la page Backend vérifiée dans le navigateur, avec titres de 51,2 px et 28 px pour un corps de 16 px. Le contrôle local ne suit pas le fichier CSS importé."
       }
     ]
   }
